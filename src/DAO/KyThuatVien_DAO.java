@@ -13,7 +13,9 @@ public class KyThuatVien_DAO {
 
     public List<KyThuatVien> getAllKyThuatVien() throws SQLException {
         List<KyThuatVien> ds = new ArrayList<>();
-        String sql = "SELECT maKTV, hoTen, soDienThoai, diaChi, ngayVaoLam, trangThai FROM KY_THUAT_VIEN";
+        String sql = "SELECT ktv.maKTV, nv.hoTen, nv.soDienThoai, nv.diaChi, nv.ngayVaoLam, nv.trangThai, ktv.tinhTrangCongViec " +
+                "FROM KY_THUAT_VIEN ktv " +
+                "INNER JOIN NHAN_VIEN nv ON ktv.maKTV = nv.maNhanVien";
         try (Connection conn = connectSQL.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -24,7 +26,8 @@ public class KyThuatVien_DAO {
                         rs.getString("soDienThoai"),
                         rs.getString("diaChi"),
                         rs.getDate("ngayVaoLam"),
-                        rs.getString("trangThai")
+                        rs.getString("trangThai"),
+                        rs.getString("tinhTrangCongViec")
                 ));
             }
         }
@@ -32,7 +35,10 @@ public class KyThuatVien_DAO {
     }
 
     public KyThuatVien getKyThuatVienByMa(String maKTV) throws SQLException {
-        String sql = "SELECT maKTV, hoTen, soDienThoai, diaChi, ngayVaoLam, trangThai FROM KY_THUAT_VIEN WHERE maKTV = ?";
+        String sql = "SELECT ktv.maKTV, nv.hoTen, nv.soDienThoai, nv.diaChi, nv.ngayVaoLam, nv.trangThai, ktv.tinhTrangCongViec " +
+                "FROM KY_THUAT_VIEN ktv " +
+                "INNER JOIN NHAN_VIEN nv ON ktv.maKTV = nv.maNhanVien " +
+                "WHERE ktv.maKTV = ?";
         try (Connection conn = connectSQL.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, maKTV);
@@ -44,7 +50,8 @@ public class KyThuatVien_DAO {
                             rs.getString("soDienThoai"),
                             rs.getString("diaChi"),
                             rs.getDate("ngayVaoLam"),
-                            rs.getString("trangThai")
+                            rs.getString("trangThai"),
+                            rs.getString("tinhTrangCongViec")
                     );
                 }
             }
@@ -54,7 +61,11 @@ public class KyThuatVien_DAO {
 
     public List<KyThuatVien> getDanhSachKTVRanh() throws SQLException {
         List<KyThuatVien> ds = new ArrayList<>();
-        String sql = "SELECT maKTV, hoTen, soDienThoai, diaChi, ngayVaoLam, trangThai FROM KY_THUAT_VIEN WHERE trangThai = N'Đang rảnh'";
+        // Lọc theo tinhTrangCongViec = N'Đang rảnh' ở bảng KY_THUAT_VIEN và trạng thái đang làm việc ở NHAN_VIEN
+        String sql = "SELECT ktv.maKTV, nv.hoTen, nv.soDienThoai, nv.diaChi, nv.ngayVaoLam, nv.trangThai, ktv.tinhTrangCongViec " +
+                "FROM KY_THUAT_VIEN ktv " +
+                "INNER JOIN NHAN_VIEN nv ON ktv.maKTV = nv.maNhanVien " +
+                "WHERE ktv.tinhTrangCongViec = N'Đang rảnh' AND nv.trangThai = N'Đang làm việc'";
         try (Connection conn = connectSQL.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -65,7 +76,8 @@ public class KyThuatVien_DAO {
                         rs.getString("soDienThoai"),
                         rs.getString("diaChi"),
                         rs.getDate("ngayVaoLam"),
-                        rs.getString("trangThai")
+                        rs.getString("trangThai"),
+                        rs.getString("tinhTrangCongViec")
                 ));
             }
         }
