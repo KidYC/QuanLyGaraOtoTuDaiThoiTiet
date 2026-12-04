@@ -32,23 +32,6 @@ public class ChiTietHoaDon {
         this.soLuong = soLuong;
         this.donGia = donGia;
     }
-
-    public String getMaChiTietHD() {
-        return maChiTietHD;
-    }
-
-    public void setMaChiTietHD(String maChiTietHD) {
-        this.maChiTietHD = maChiTietHD;
-    }
-
-    public String getMaHD() {
-        return maHD;
-    }
-
-    public void setMaHD(String maHD) {
-        this.maHD = maHD;
-    }
-
     public HoaDon getMaHoaDon() {
         return maHoaDon;
     }
@@ -114,10 +97,17 @@ public class ChiTietHoaDon {
     }
 
     public BigDecimal getThanhTien() {
-        return thanhTien;
+        return tinhThanhTien();
     }
 
     public void setThanhTien(BigDecimal thanhTien) {
         this.thanhTien = thanhTien;
+    }
+    public BigDecimal tinhThanhTien() {
+        if (donGia == null) {
+            return BigDecimal.ZERO;
+        }
+
+        return donGia.multiply(BigDecimal.valueOf(soLuong));
     }
 }

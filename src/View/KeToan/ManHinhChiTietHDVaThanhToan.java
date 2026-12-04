@@ -763,7 +763,7 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
                         ct.getTenPhuTung(),
                         ct.getSoLuong(),
                         dinhDangTien(ct.getDonGia()),
-                        dinhDangTien(ct.getThanhTien())
+                        dinhDangTien(ct.tinhThanhTien())
                 });
             }
             ThongTinThanhToan thanhToan =
@@ -799,41 +799,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         }
         return String.format("%,.0f", tien);
     }
-    private void capNhatThongTinThanhToan() {
-        try {
-            DAO_KeToan dao = new DAO_KeToan();
-            ThongTinThanhToan ketQua = dao.laythongtinthanhtoan();
-            if (ketQua != null) {
-                txttongtienphutung.setText(
-                        ketQua.getTongTienPhuTung() == null
-                                ? "0"
-                                : ketQua.getTongTienPhuTung().toString()
-                );
-                txttongtiendichvu.setText(
-                        ketQua.getTongTienDichVu() == null
-                                ? "0"
-                                : ketQua.getTongTienDichVu().toString()
-                );
-                txttongcong.setText(
-                        ketQua.getTongCong() == null
-                                ? "0"
-                                : ketQua.getTongCong().toString()
-                );
-            } else {
-                txttongtienphutung.setText("0");
-                txttongtiendichvu.setText("0");
-                txttongcong.setText("0");
-            }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Lỗi lấy thông tin thanh toán: " + e.getMessage(),
-                    "Lỗi dữ liệu",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            e.printStackTrace();
-        }
-    }
     public void laydulieu() {
         DAO_KeToan dao = new DAO_KeToan();
         try {
@@ -850,8 +815,8 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
                         dong.getMaPhuTung().getMaPhuTung(),
                         dong.getTenPhuTung(),
                         dong.getSoLuong(),
-                        dong.getDonGia(),
-                        dong.getThanhTien()
+                        dinhDangTien(dong.getDonGia()),
+                        dinhDangTien(dong.tinhThanhTien())
                 });
             }
         } catch (Exception e) {
