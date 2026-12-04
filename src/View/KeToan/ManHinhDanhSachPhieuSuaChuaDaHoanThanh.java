@@ -221,7 +221,7 @@ public class ManHinhDanhSachPhieuSuaChuaDaHoanThanh
                 BorderFactory.createEmptyBorder(0, 0, 0, 12)
         );
 
-        table.getColumnModel().getColumn(6).setCellRenderer(canPhai);
+        table.getColumnModel().getColumn(5).setCellRenderer(canPhai);
 
         scroll = new JScrollPane(table);
         scroll.setBorder(BorderFactory.createLineBorder(MAU_VIEN));
