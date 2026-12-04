@@ -1,4 +1,4 @@
-USE master;
+﻿USE master;
 GO
 
 IF EXISTS (SELECT * FROM sys.databases WHERE name = 'QuanLyGaraOToTuDaiThoiTiet')
@@ -56,57 +56,54 @@ CREATE TABLE XE (
 );
 GO
 
--- 3. Bảng Kỹ Thuật Viên
+-- 3. Bảng Nhân Viên: lưu thông tin chung của tất cả nhân viên
+CREATE TABLE NHAN_VIEN (
+    maNhanVien VARCHAR(20) PRIMARY KEY,
+    hoTen NVARCHAR(100) NOT NULL,
+    soDienThoai VARCHAR(15),
+    diaChi NVARCHAR(200),
+    ngayVaoLam DATE DEFAULT CAST(GETDATE() AS DATE),
+    trangThai NVARCHAR(50)
+);
+GO
+
+-- 4. Bảng Kỹ Thuật Viên: chỉ lưu thông tin riêng của kỹ thuật viên
 CREATE TABLE KY_THUAT_VIEN (
-                               maKTV VARCHAR(20) PRIMARY KEY,
-                               hoTen NVARCHAR(100) NOT NULL,
-                               soDienThoai VARCHAR(15),
-                               diaChi NVARCHAR(200),
-                               ngayVaoLam DATETIME DEFAULT GETDATE(),
-                               trangThai NVARCHAR(50)
+    maKTV VARCHAR(20) PRIMARY KEY,
+    tinhTrangCongViec NVARCHAR(50),
+    FOREIGN KEY (maKTV) REFERENCES NHAN_VIEN(maNhanVien)
 );
 GO
 
--- 4. Bảng Kế Toán (Đồng bộ ngayVaoLam)
+-- 5. Bảng Kế Toán
 CREATE TABLE KE_TOAN (
-                         maNhanVien VARCHAR(20) PRIMARY KEY,
-                         hoTen NVARCHAR(100) NOT NULL,
-                         soDienThoai VARCHAR(15),
-                         diaChi NVARCHAR(200),
-                         ngayVaoLam DATETIME DEFAULT GETDATE(),
-                         trangThai NVARCHAR(50)
+    maNhanVien VARCHAR(20) PRIMARY KEY,
+    FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
 );
 GO
 
--- 5. Bảng Thủ Kho (Đồng bộ ngayVaoLam)
+-- 6. Bảng Thủ Kho
 CREATE TABLE THU_KHO (
-                         maNhanVien VARCHAR(20) PRIMARY KEY,
-                         hoTen NVARCHAR(100) NOT NULL,
-                         soDienThoai VARCHAR(15),
-                         diaChi NVARCHAR(200),
-                         ngayVaoLam DATETIME DEFAULT GETDATE(),
-                         trangThai NVARCHAR(50)
+    maNhanVien VARCHAR(20) PRIMARY KEY,
+    FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
 );
 GO
 
--- 6. Bảng Lễ Tân (Đồng bộ ngayVaoLam)
+-- 7. Bảng Lễ Tân
 CREATE TABLE LE_TAN (
-                        maNhanVien VARCHAR(20) PRIMARY KEY,
-                        hoTen NVARCHAR(100) NOT NULL,
-                        soDienThoai VARCHAR(15),
-                        diaChi NVARCHAR(200),
-                        ngayVaoLam DATETIME DEFAULT GETDATE(),
-                        trangThai NVARCHAR(50)
+    maNhanVien VARCHAR(20) PRIMARY KEY,
+    FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
 );
 GO
 
--- 7. Bảng Tài Khoản Đăng Nhập Tập Trung
+-- 8. Bảng Tài Khoản Đăng Nhập Tập Trung
 CREATE TABLE TAI_KHOAN (
-                           maTaiKhoan VARCHAR(20) PRIMARY KEY,
-                           tenDangNhap VARCHAR(50) NOT NULL UNIQUE,
-                           matKhau VARCHAR(100) NOT NULL,
-                           loaiTaiKhoan NVARCHAR(50),
-                           maNhanVien VARCHAR(20)
+    maTaiKhoan VARCHAR(20) PRIMARY KEY,
+    tenDangNhap VARCHAR(50) NOT NULL UNIQUE,
+    matKhau VARCHAR(100) NOT NULL,
+    loaiTaiKhoan NVARCHAR(50),
+    maNhanVien VARCHAR(20) NULL,
+    FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
 );
 GO
 
@@ -166,7 +163,9 @@ CREATE TABLE PHIEU_TIEP_NHAN (
                                  yeuCauKH NVARCHAR(MAX),
                                  trangThai NVARCHAR(50),
                                  bienSo VARCHAR(20),
-                                 FOREIGN KEY (bienSo) REFERENCES XE(bienSo)
+                                 maNhanVien VARCHAR(20), -- Thêm cột mã lễ tân lập phiếu
+                                 FOREIGN KEY (bienSo) REFERENCES XE(bienSo),
+                                 FOREIGN KEY (maNhanVien) REFERENCES LE_TAN(maNhanVien)
 );
 GO
 
@@ -248,11 +247,22 @@ GO
 -- 19. Bảng Chi Tiết Hóa Đơn
 CREATE TABLE CHI_TIET_HOA_DON (
                                   maChiTietHD VARCHAR(20) PRIMARY KEY,
-                                  maHD VARCHAR(20),
+                                  maHD VARCHAR(20) NOT NULL,
+                                  maPhuTung VARCHAR(20) NULL,
+                                  maDichVu VARCHAR(20) NULL,
                                   noiDung NVARCHAR(MAX),
-                                  soLuong INT,
-                                  dongia DECIMAL(18, 2),
-                                  FOREIGN KEY (maHD) REFERENCES HOA_DON(maHoaDon) ON DELETE CASCADE
+                                  soLuong INT NOT NULL CHECK (soLuong > 0),
+                                  donGia DECIMAL(18, 2) NOT NULL CHECK (donGia >= 0),
+                                  thanhTien AS (soLuong * donGia),
+                                  FOREIGN KEY (maHD) REFERENCES HOA_DON(maHoaDon) ON DELETE CASCADE,
+                                  FOREIGN KEY (maPhuTung) REFERENCES PHU_TUNG(maPhuTung),
+                                  FOREIGN KEY (maDichVu) REFERENCES DICH_VU(maDichVu),
+                                  CONSTRAINT CK_CTHD_MotLoaiChiTiet
+                                      CHECK (
+                                          (maPhuTung IS NOT NULL AND maDichVu IS NULL)
+                                              OR
+                                          (maPhuTung IS NULL AND maDichVu IS NOT NULL)
+                                          )
 );
 GO
 
@@ -360,6 +370,7 @@ CREATE TABLE LICH_SU_CONG_NO (
                                              AND NOT (ghiNo > 0 AND ghiCo > 0)
                                          )
 );
+GO
 -- 27 Bang ca lam viec
 CREATE TABLE CA_LAM_VIEC (
                              maCa VARCHAR(20) PRIMARY KEY,
@@ -423,7 +434,7 @@ CREATE TABLE BAO_HANH (
                           FOREIGN KEY (maPhieuSuaChua) REFERENCES PHIEU_SUA_CHUA(maPhieuSuaChua) ON DELETE CASCADE,
                           FOREIGN KEY (maDichVu) REFERENCES DICH_VU(maDichVu)
 );
-GOg
+GO
 
 -- ==========================================================
 -- PHẦN 2: THÊM DỮ LIỆU MẪU DML
@@ -516,27 +527,32 @@ INSERT INTO XE (bienSo, maDongXe, namSanXuat, maKhachHang) VALUES
 ('51A-888.88', 'DX12', 2022, 'KH04'),
 ('51K-999.99', 'DX08', 2023, 'KH05');
 GO
--- Nhóm Nhân Sự (Đồng bộ ngayVaoLam cho tất cả)
-INSERT INTO KY_THUAT_VIEN (maKTV, hoTen, soDienThoai, diaChi, ngayVaoLam, trangThai) VALUES
-                                                                                         ('KTV01', N'Phan Xuân Phụng', '0901112233', N'Thủ Đức, TP.HCM', '2023-01-15', N'Đang rảnh'),
-                                                                                         ('KTV02', N'Nguyễn Hoàng Nam', '0902223344', N'Quận 9, TP.HCM', '2023-05-20', N'Đang bận'),
-                                                                                         ('KTV03', N'Lê Hoàng Long', '0903334455', N'Gò Vấp, TP.HCM', '2024-01-10', N'Đang rảnh');
+-- Nhân Viên: thông tin chung được lưu tập trung tại đây
+INSERT INTO NHAN_VIEN (maNhanVien, hoTen, soDienThoai, diaChi, ngayVaoLam, trangThai) VALUES
+('KTV01', N'Phan Xuân Phụng', '0901112233', N'Thủ Đức, TP.HCM', '2023-01-15', N'Đang làm việc'),
+('KTV02', N'Nguyễn Hoàng Nam', '0902223344', N'Quận 9, TP.HCM', '2023-05-20', N'Đang làm việc'),
+('KTV03', N'Lê Hoàng Long', '0903334455', N'Gò Vấp, TP.HCM', '2024-01-10', N'Đang làm việc'),
+('KT01', N'Lê Duy Minh', '0934567890', N'Quận 1, TP.HCM', '2023-02-01', N'Đang làm việc'),
+('KT02', N'Phạm Thị Dung', '0933111222', N'Quận 3, TP.HCM', '2023-06-15', N'Đang làm việc'),
+('TK01', N'Nguyễn Quan Huy', '0912345678', N'Bình Thạnh, TP.HCM', '2023-03-10', N'Đang làm việc'),
+('TK02', N'Lê Duy Minh', '0923456789', N'Tân Bình, TP.HCM', '2023-07-01', N'Đang làm việc'),
+('LT01', N'Trần Thanh Liêm', '0935556677', N'Quận 5, TP.HCM', '2023-04-05', N'Đang làm việc'),
+('LT02', N'Nguyễn Mai Linh', '0938889900', N'Quận 10, TP.HCM', '2023-08-12', N'Đang làm việc');
+GO
 
-INSERT INTO KE_TOAN (maNhanVien, hoTen, soDienThoai, diaChi, ngayVaoLam, trangThai) VALUES
-                                                                                        ('KT01', N'Lê Duy Minh', '0934567890', N'Quận 1, TP.HCM', '2023-02-01', N'Đang làm việc'),
-                                                                                        ('KT02', N'Phạm Thị Dung', '0933111222', N'Quận 3, TP.HCM', '2023-06-15', N'Đang làm việc');
+-- Phân loại nhân viên theo bảng nghiệp vụ tương ứng
+INSERT INTO KY_THUAT_VIEN (maKTV, tinhTrangCongViec) VALUES
+('KTV01', N'Đang rảnh'),
+('KTV02', N'Đang bận'),
+('KTV03', N'Đang rảnh');
 
-INSERT INTO THU_KHO (maNhanVien, hoTen, soDienThoai, diaChi, ngayVaoLam, trangThai) VALUES
-                                                                                        ('TK01', N'Nguyễn Quan Huy', '0912345678', N'Bình Thạnh, TP.HCM', '2023-03-10', N'Đang làm việc'),
-                                                                                        ('TK02', N'Lê Duy Minh', '0923456789', N'Tân Bình, TP.HCM', '2023-07-01', N'Đang làm việc');
-
-INSERT INTO LE_TAN (maNhanVien, hoTen, soDienThoai, diaChi, ngayVaoLam, trangThai) VALUES
-                                                                                       ('LT01', N'Trần Thanh Liêm', '0935556677', N'Quận 5, TP.HCM', '2023-04-05', N'Đang làm việc'),
-                                                                                       ('LT02', N'Nguyễn Mai Linh', '0938889900', N'Quận 10, TP.HCM', '2023-08-12', N'Đang làm việc');
+INSERT INTO KE_TOAN (maNhanVien) VALUES ('KT01'), ('KT02');
+INSERT INTO THU_KHO (maNhanVien) VALUES ('TK01'), ('TK02');
+INSERT INTO LE_TAN (maNhanVien) VALUES ('LT01'), ('LT02');
 
 -- Tài Khoản Đăng Nhập
 INSERT INTO TAI_KHOAN (maTaiKhoan, tenDangNhap, matKhau, loaiTaiKhoan, maNhanVien) VALUES
-                                                                                       ('ACC01', 'admin', 'admin123', N'admin', 'ADMIN'),
+                                                                                       ('ACC01', 'admin', 'admin123', N'admin', NULL),
                                                                                        ('ACC02', 'huy0804', '123456', N'Thủ kho', 'TK01'),
                                                                                        ('ACC09', 'minh0804', '123456', N'Thủ kho', 'TK02'),
                                                                                        ('ACC03', 'minh0806', '123456', N'Kế toán', 'KT01'),
@@ -652,15 +668,15 @@ INSERT INTO PHU_TUNG (maPhuTung, tenPhuTung, donViTinh, donGiaNhap, donGiaBan, s
 
 -- Phiếu Tiếp Nhận
 INSERT INTO PHIEU_TIEP_NHAN
-(maPhieuTiepNhan, ngayTiepNhan, tinhTrangXe, yeuCauKH, trangThai, bienSo)
+(maPhieuTiepNhan, ngayTiepNhan, tinhTrangXe, yeuCauKH, trangThai, bienSo, maNhanVien)
 VALUES
-    ('PTN01', '2026-02-15 08:30:00', N'Dầu động cơ đổi màu, xe đến hạn bảo dưỡng', N'Bảo dưỡng định kỳ và kiểm tra tổng quát', N'Đã chuyển sửa chữa', '51G-123.45'),
-    ('PTN02', '2026-03-20 09:00:00', N'Má phanh trước bị mòn', N'Kiểm tra và thay má phanh trước', N'Đã chuyển sửa chữa', '60B-987.65'),
-    ('PTN03', '2026-05-15 08:30:00', N'Động cơ rung giật, đèn Check Engine sáng', N'Kiểm tra nguyên nhân động cơ rung giật', N'Đã chuyển sửa chữa', '51A-888.88'),
-    ('PTN04', '2026-08-20 09:00:00', N'Xe hao xăng, vận hành kém', N'Kiểm tra và vệ sinh kim phun', N'Đã chuyển sửa chữa', '51K-999.99'),
-    ('PTN05', '2026-09-15 08:00:00', N'Điều hòa làm mát yếu', N'Kiểm tra hệ thống điều hòa', N'Đã chuyển sửa chữa', '51K-555.88'),
-    ('PTN06', '2026-10-24 10:45:00', N'Dây curoa có dấu hiệu rạn nứt', N'Kiểm tra hệ thống truyền động và sạc', N'Đang sửa chữa', '51G-123.45'),
-    ('PTN07', '2026-10-28 08:30:00', N'Cần kiểm tra hệ thống gầm', N'Kiểm tra và bảo dưỡng hệ thống treo', N'Đang sửa chữa', '51A-888.88');
+    ('PTN01', '2026-02-15 08:30:00', N'Dầu động cơ đổi màu, xe đến hạn bảo dưỡng', N'Bảo dưỡng định kỳ và kiểm tra tổng quát', N'Đã chuyển sửa chữa', '51G-123.45','LT01'),
+    ('PTN02', '2026-03-20 09:00:00', N'Má phanh trước bị mòn', N'Kiểm tra và thay má phanh trước', N'Đã chuyển sửa chữa', '60B-987.65','LT02'),
+    ('PTN03', '2026-05-15 08:30:00', N'Động cơ rung giật, đèn Check Engine sáng', N'Kiểm tra nguyên nhân động cơ rung giật', N'Đã chuyển sửa chữa', '51A-888.88','LT01'),
+    ('PTN04', '2026-08-20 09:00:00', N'Xe hao xăng, vận hành kém', N'Kiểm tra và vệ sinh kim phun', N'Đã chuyển sửa chữa', '51K-999.99','LT01'),
+    ('PTN05', '2026-09-15 08:00:00', N'Điều hòa làm mát yếu', N'Kiểm tra hệ thống điều hòa', N'Đã chuyển sửa chữa', '51K-555.88','LT02'),
+    ('PTN06', '2026-10-24 10:45:00', N'Dây curoa có dấu hiệu rạn nứt', N'Kiểm tra hệ thống truyền động và sạc', N'Đang sửa chữa', '51G-123.45','LT01'),
+    ('PTN07', '2026-10-28 08:30:00', N'Cần kiểm tra hệ thống gầm', N'Kiểm tra và bảo dưỡng hệ thống treo', N'Đang sửa chữa', '51A-888.88','LT02');
 GO
 
 -- Phiếu Nhập Kho
@@ -856,11 +872,16 @@ VALUES
     ('TT04', 'HD04', '2026-08-20 15:00:00', 500000, 'PT02', 'KT01', N'Đã thanh toán', N'Thanh toán chuyển khoản');
 
 
-INSERT INTO CHI_TIET_HOA_DON (maChiTietHD, maHD, noiDung, soLuong, dongia) VALUES
-                                                                               ('CTHD01', 'HD01', N'Dịch vụ và phụ tùng', 1, 1350000),
-                                                                               ('CTHD02', 'HD02', N'Dịch vụ và phụ tùng', 1, 1500000),
-                                                                               ('CTHD03', 'HD03', N'Dịch vụ và phụ tùng', 1, 600000),
-                                                                               ('CTHD04', 'HD04', N'Dịch vụ và phụ tùng', 1, 500000);
+INSERT INTO CHI_TIET_HOA_DON
+(maChiTietHD, maHD, maPhuTung, maDichVu, noiDung, soLuong, donGia)
+VALUES
+    ('CTHD01', 'HD01', NULL, 'DV01', N'Bảo dưỡng định kỳ cấp nhỏ', 1, 350000),
+    ('CTHD02', 'HD01', 'PT01', NULL, N'Nhớt động cơ Castrol 4L', 1, 1000000),
+    ('CTHD03', 'HD02', NULL, 'DV02', N'Thay má phanh trước', 1, 500000),
+    ('CTHD04', 'HD02', 'PT02', NULL, N'Má phanh trước', 2, 500000),
+    ('CTHD05', 'HD03', NULL, 'DV03', N'Cân chỉnh độ chụm', 1, 400000),
+    ('CTHD06', 'HD03', 'PT03', NULL, N'Lọc gió điều hòa', 1, 200000),
+    ('CTHD07', 'HD04', NULL, 'DV04', N'Vệ sinh kim phun', 1, 500000);
 INSERT INTO LICH_SU_CONG_NO
 (
     maKhachHang,
@@ -1019,7 +1040,7 @@ SELECT
         MONTH(hd.ngayLap) AS thang,
         YEAR(hd.ngayLap) AS nam,
         COUNT(hd.maHoaDon) AS tongSoHoaDon,
-        SUM(ISNULL(ct.soLuong * ct.dongia, 0)) AS doanhThu
+        SUM(ISNULL(ct.soLuong * ct.donGia, 0)) AS doanhThu
         FROM HOA_DON hd
         LEFT JOIN CHI_TIET_HOA_DON ct ON hd.maHoaDon = ct.maHD
         GROUP BY MONTH(hd.ngayLap), YEAR(hd.ngayLap);
@@ -1050,7 +1071,7 @@ CREATE VIEW v_Dashboard_KPI AS
 SELECT
     (SELECT COUNT(*) FROM PHIEU_TIEP_NHAN WHERE trangThai = N'Chờ sửa chữa' OR trangThai = N'Đang xử lý') AS SoXeDangXuLy,
     (SELECT COUNT(*) FROM HOA_DON WHERE MONTH(ngayLap) = MONTH(GETDATE()) AND YEAR(ngayLap) = YEAR(GETDATE())) AS SoHoaDonThangNay,
-    (SELECT ISNULL(SUM(soLuong * dongia), 0) FROM CHI_TIET_HOA_DON HD JOIN HOA_DON H ON HD.maHD = H.maHoaDon WHERE MONTH(H.ngayLap) = MONTH(GETDATE()) AND YEAR(H.ngayLap) = YEAR(GETDATE())) AS DoanhThuThangNay,
+    (SELECT ISNULL(SUM(soLuong * donGia), 0) FROM CHI_TIET_HOA_DON HD JOIN HOA_DON H ON HD.maHD = H.maHoaDon WHERE MONTH(H.ngayLap) = MONTH(GETDATE()) AND YEAR(H.ngayLap) = YEAR(GETDATE())) AS DoanhThuThangNay,
     (SELECT COUNT(*) FROM PHU_TUNG WHERE soLuongTon < 5) AS SoPhuTungSapHet;
 GO
 
@@ -1080,7 +1101,7 @@ BEGIN
     SET NOCOUNT ON;
 SELECT
     Thang.Thang,
-    ISNULL(SUM(CT.soLuong * CT.dongia), 0) AS TongDoanhThu
+    ISNULL(SUM(CT.soLuong * CT.donGia), 0) AS TongDoanhThu
 FROM (
          SELECT 1 AS Thang UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6
          UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10 UNION SELECT 11 UNION SELECT 12
