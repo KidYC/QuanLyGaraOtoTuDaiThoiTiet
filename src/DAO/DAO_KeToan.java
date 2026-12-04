@@ -340,32 +340,30 @@ public class DAO_KeToan {
         List<ChiTietHoaDon> ds = new ArrayList<>();
 
         String sql = """
-            SELECT
-                DV.tenDichVu AS noiDung,
-                1 AS soLuong,
-                CTDV.donGia AS donGia,
-                CTDV.donGia AS thanhTien,
-                1 AS loaiSapXep
-            FROM CHI_TIET_DICH_VU CTDV
-            JOIN DICH_VU DV
-                ON CTDV.maDichVu = DV.maDichVu
-            WHERE CTDV.maPhieuSuaChua = ?
+        SELECT
+            DV.tenDichVu AS noiDung,
+            1 AS soLuong,
+            CTDV.donGia AS donGia,
+            1 AS loaiSapXep
+        FROM CHI_TIET_DICH_VU CTDV
+        JOIN DICH_VU DV
+            ON CTDV.maDichVu = DV.maDichVu
+        WHERE CTDV.maPhieuSuaChua = ?
 
-            UNION ALL
+        UNION ALL
 
-            SELECT
-                PT.tenPhuTung AS noiDung,
-                CTPSC.soLuong AS soLuong,
-                CTPSC.donGia AS donGia,
-                CTPSC.soLuong * CTPSC.donGia AS thanhTien,
-                2 AS loaiSapXep
-            FROM CHI_TIET_PHIEU_SUA_CHUA CTPSC
-            JOIN PHU_TUNG PT
-                ON CTPSC.maPhuTung = PT.maPhuTung
-            WHERE CTPSC.maPhieuSuaChua = ?
+        SELECT
+            PT.tenPhuTung AS noiDung,
+            CTPSC.soLuong AS soLuong,
+            CTPSC.donGia AS donGia,
+            2 AS loaiSapXep
+        FROM CHI_TIET_PHIEU_SUA_CHUA CTPSC
+        JOIN PHU_TUNG PT
+            ON CTPSC.maPhuTung = PT.maPhuTung
+        WHERE CTPSC.maPhieuSuaChua = ?
 
-            ORDER BY loaiSapXep, noiDung
-            """;
+        ORDER BY loaiSapXep, noiDung
+        """;
 
         try (
                 Connection conn = connectSQL.getConnection();
@@ -377,12 +375,12 @@ public class DAO_KeToan {
             try (ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
+
                     ChiTietHoaDon ct = new ChiTietHoaDon();
 
                     ct.setNoiDung(rs.getString("noiDung"));
                     ct.setSoLuong(rs.getInt("soLuong"));
                     ct.setDonGia(rs.getBigDecimal("donGia"));
-                    ct.setThanhTien(rs.getBigDecimal("thanhTien"));
 
                     ds.add(ct);
                 }
