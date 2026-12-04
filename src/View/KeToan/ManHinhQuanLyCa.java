@@ -198,7 +198,6 @@ public class ManHinhQuanLyCa extends JFrame implements ActionListener {
         ));
         return panel;
     }
-
     private JLabel taoLabelThongTin(String noiDung) {
         JLabel label = new JLabel(noiDung);
         label.setFont(FONT_NHAN);

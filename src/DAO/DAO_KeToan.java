@@ -85,7 +85,6 @@ public class DAO_KeToan {
 
     public List<ChiTietHoaDon> laydulieuchitiethoadonvathanhtoan() {
         List<ChiTietHoaDon> ds = new ArrayList<>();
-
         String sql = """
         
                 SELECT
