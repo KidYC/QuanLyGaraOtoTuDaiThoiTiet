@@ -117,7 +117,6 @@ public class ManHinhLapHoaDon extends JFrame {
 
         cboPhuongThuc = new JComboBox<>(new String[]{
                 "Tiền mặt",
-                "Chuyển khoản",
         });
 
         txtPhieuSuaChua = new JTextField();
