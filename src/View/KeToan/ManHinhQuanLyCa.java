@@ -198,7 +198,6 @@ public class ManHinhQuanLyCa extends JFrame implements ActionListener {
         ));
         return panel;
     }
-
     private JLabel taoLabelThongTin(String noiDung) {
         JLabel label = new JLabel(noiDung);
         label.setFont(FONT_NHAN);
@@ -218,22 +217,22 @@ public class ManHinhQuanLyCa extends JFrame implements ActionListener {
     }
     private void taiThongTinCa() {
         String sql = """
-                SELECT TOP 1
-                    C.maCa,
-                    C.thoiGianMoCa,
-                    C.thoiGianDongCa,
-                    C.tienDauCa,
-                    C.tienCuoiCa,
-                    C.chenhLech,
-                    C.trangThai,
-                    K.hoTen
-                FROM CA_LAM_VIEC C
-                INNER JOIN KE_TOAN K
-                    ON C.maNhanVien = K.maNhanVien
-                WHERE C.maNhanVien = ?
-                    AND C.trangThai = N'Đang mở'
-                ORDER BY C.thoiGianMoCa DESC
-                """;
+        SELECT TOP 1
+            C.maCa,
+            C.thoiGianMoCa,
+            C.thoiGianDongCa,
+            C.tienDauCa,
+            C.tienCuoiCa,
+            C.chenhLech,
+            C.trangThai,
+            K.maNhanVien AS hoTen
+        FROM CA_LAM_VIEC C
+        INNER JOIN KE_TOAN K
+            ON C.maNhanVien = K.maNhanVien
+        WHERE C.maNhanVien = ?
+            AND C.trangThai = N'Đang mở'
+        ORDER BY C.thoiGianMoCa DESC
+        """;
 
         try (
                 Connection conn = connectSQL.getConnection();

@@ -13,30 +13,49 @@ public class DAO_KeToan {
         List<PhieuSuaChuaDaHoanThanh> danhSach = new ArrayList<>();
 
         String sql = """
-                SELECT
-                    PSC.maPhieuSuaChua,
-                    PSC.bienSo,
-                    KH.soDienThoai,
-                    KTV.hoTen,
-                    COALESCE(SUM(CTHD.soLuong * CTHD.donGia), 0) AS tongTien,
-                    PSC.trangThai
-                FROM PHIEU_SUA_CHUA PSC
-                JOIN KHACH_HANG KH
-                    ON KH.bienSo = PSC.bienSo
-                JOIN KY_THUAT_VIEN KTV
-                    ON KTV.maKTV = PSC.maKTV
-                LEFT JOIN HOA_DON HD
-                    ON HD.maPhieuSuaChua = PSC.maPhieuSuaChua
-                LEFT JOIN CHI_TIET_HOA_DON CTHD
-                    ON CTHD.maHD = HD.maHoaDon
-                WHERE PSC.trangThai = N'Hoàn thành'
-                GROUP BY
-                    PSC.maPhieuSuaChua,
-                    PSC.bienSo,
-                    KH.soDienThoai,
-                    KTV.hoTen,
-                    PSC.trangThai
-                """;
+        SELECT
+            PSC.maPhieuSuaChua,
+            PSC.bienSo,
+            KH.soDienThoai,
+            NV.hoTen AS tenKyThuatVien,
+            ISNULL(DV.tongTienDichVu, 0)
+                + ISNULL(PT.tongTienPhuTung, 0) AS tongTien,
+            PSC.trangThai
+        FROM PHIEU_SUA_CHUA PSC
+
+        LEFT JOIN XE X
+            ON PSC.bienSo = X.bienSo
+
+        LEFT JOIN KHACH_HANG KH
+            ON X.maKhachHang = KH.maKhachHang
+
+        LEFT JOIN KY_THUAT_VIEN KTV
+            ON PSC.maKTV = KTV.maKTV
+
+        LEFT JOIN NHAN_VIEN NV
+            ON KTV.maKTV = NV.maNhanVien
+
+        LEFT JOIN (
+            SELECT
+                maPhieuSuaChua,
+                SUM(soLuong * donGia) AS tongTienDichVu
+            FROM CHI_TIET_DICH_VU
+            GROUP BY maPhieuSuaChua
+        ) DV
+            ON PSC.maPhieuSuaChua = DV.maPhieuSuaChua
+
+        LEFT JOIN (
+            SELECT
+                maPhieuSuaChua,
+                SUM(soLuong * donGia) AS tongTienPhuTung
+            FROM CHI_TIET_PHIEU_SUA_CHUA
+            GROUP BY maPhieuSuaChua
+        ) PT
+            ON PSC.maPhieuSuaChua = PT.maPhieuSuaChua
+
+        WHERE PSC.trangThai = N'Hoàn thành'
+        ORDER BY PSC.ngayLap DESC
+        """;
 
         try (
                 Connection conn = connectSQL.getConnection();
@@ -53,7 +72,7 @@ public class DAO_KeToan {
                 xe.setBienSo(rs.getString("bienSo"));
                 p.setBienSo(xe);
                 p.setSoDienThoai(rs.getString("soDienThoai"));
-                p.setHoTenKTV(rs.getString("hoTen"));
+                p.setHoTenKTV(rs.getString("tenKyThuatVien"));
                 p.setTongTien(rs.getBigDecimal("tongTien"));
                 p.setTrangThai(rs.getString("trangThai"));
 
@@ -66,7 +85,6 @@ public class DAO_KeToan {
 
     public List<ChiTietHoaDon> laydulieuchitiethoadonvathanhtoan() {
         List<ChiTietHoaDon> ds = new ArrayList<>();
-
         String sql = """
         
                 SELECT
@@ -124,181 +142,31 @@ public class DAO_KeToan {
 
         return ds;
     }
-
-    public List<LichSuCongNo> laydulieucongno(
-            String maKH,
-            java.sql.Date tuNgay,
-            java.sql.Date denNgay
-    ) throws SQLException {
-
-        List<LichSuCongNo> danhSach = new ArrayList<>();
-
-        String sql = """
-                WITH CongNo AS (
-                    SELECT
-                        maGiaoDich,
-                        maKhachHang,
-                        ngayGiaoDich,
-                        noiDung,
-                        ghiNo,
-                        ghiCo,
-                        SUM(ghiNo - ghiCo) OVER (
-                            PARTITION BY maKhachHang
-                            ORDER BY ngayGiaoDich, maGiaoDich
-                            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-                        ) AS duNoCuoi
-                    FROM LICH_SU_CONG_NO
-                    WHERE maKhachHang = ?
-                )
-                SELECT
-                    maGiaoDich,
-                    maKhachHang,
-                    ngayGiaoDich,
-                    noiDung,
-                    ghiNo,
-                    ghiCo,
-                    duNoCuoi
-                FROM CongNo
-                WHERE ngayGiaoDich >= ?
-                  AND ngayGiaoDich < DATEADD(DAY, 1, ?)
-                ORDER BY ngayGiaoDich DESC, maGiaoDich DESC
-                """;
-
-        try (
-                Connection conn = connectSQL.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)
-        ) {
-            ps.setString(1, maKH);
-            ps.setDate(2, tuNgay);
-            ps.setDate(3, denNgay);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    LichSuCongNo cn = new LichSuCongNo();
-
-                    cn.setNgayGiaoDich(rs.getTimestamp("ngayGiaoDich").toLocalDateTime());
-                    cn.setNoiDung(rs.getString("noiDung"));
-                    cn.setGhiNo(rs.getBigDecimal("ghiNo"));
-                    cn.setGhiCo(rs.getBigDecimal("ghiCo"));
-                    cn.setDuNoCuoi(rs.getBigDecimal("duNoCuoi"));
-
-                    danhSach.add(cn);
-                }
-            }
-        }
-
-        return danhSach;
-    }
-
-    public List<DanhSachKHNo> laydulieuKHno() throws SQLException {
-
-        List<DanhSachKHNo> danhSach = new ArrayList<>();
-
-        String sql = """
-                SELECT
-                    KHN.maKhachHang,
-                    KHN.hoTen,
-                    KHN.soDienThoai,
-                    X.bienSo,
-                    KHN.hanMucNo,
-                    KHN.tongNo,
-                    KHN.trangThai
-                FROM danhsachKHno KHN
-                JOIN XE X
-                    ON KHN.maKhachHang = X.maKhachHang
-                """;
-
-        try (
-                Connection conn = connectSQL.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()
-        ) {
-            while (rs.next()) {
-                DanhSachKHNo khNo = new DanhSachKHNo();
-
-                KhachHang kh = new KhachHang();
-                kh.setMaKhachHang(rs.getString("maKhachHang"));
-                khNo.setMaKhachHang(kh);
-                khNo.setHoTen(rs.getString("hoTen"));
-                khNo.setSoDienThoai(rs.getString("soDienThoai"));
-                khNo.setBienSo(rs.getString("bienSo"));
-                khNo.setHanMucNo(rs.getBigDecimal("hanMucNo"));
-                khNo.setTongNo(rs.getBigDecimal("tongNo"));
-                khNo.setTrangThai(rs.getString("trangThai"));
-
-                danhSach.add(khNo);
-            }
-        }
-
-        return danhSach;
-    }
-
-    public DanhSachKHNo layThongTinKhachHangNo(String maKH)
-            throws SQLException {
-
-        String sql = """
-            SELECT
-                KH.maKhachHang,
-                K.hoTen,
-                X.bienSo,
-                K.soDienThoai,
-                K.diaChi,
-                KH.hanMucNo,
-                KH.tongNo
-            FROM danhsachKHno KH
-            JOIN KHACH_HANG K
-                ON KH.maKhachHang = K.maKhachHang
-            JOIN XE X
-                ON KH.maKhachHang = X.maKhachHang
-            WHERE KH.maKhachHang = ?
-            """;
-
-        try (
-                Connection conn = connectSQL.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)
-        ) {
-            ps.setString(1, maKH);
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (rs.next()) {
-
-                    DanhSachKHNo khNo = new DanhSachKHNo();
-
-                    KhachHang kh = new KhachHang();
-                    kh.setMaKhachHang(rs.getString("maKhachHang"));
-
-                    khNo.setMaKhachHang(kh);
-
-                    khNo.setHoTen(rs.getString("hoTen"));
-                    khNo.setBienSo(rs.getString("bienSo"));
-                    khNo.setSoDienThoai(rs.getString("soDienThoai"));
-                    khNo.setDiaChi(rs.getString("diaChi"));
-
-                    khNo.setHanMucNo(rs.getBigDecimal("hanMucNo"));
-                    khNo.setTongNo(rs.getBigDecimal("tongNo"));
-
-                    return khNo;
-                }
-            }
-        }
-
-        return null;
-    }
-
     public ThongTinThanhToan laythongtinthanhtoan()
             throws SQLException {
 
         String sql = """
-                SELECT
-                    COALESCE(SUM(CTPSC.soLuong * CTPSC.donGia), 0) AS tongTienPhuTung,
-                    COALESCE(SUM(CTDV.thanhTien), 0) AS tongTienDichVu,
-                    COALESCE(SUM(CTPSC.soLuong * CTPSC.donGia), 0)
-                    + COALESCE(SUM(CTDV.thanhTien), 0) AS tongCong
-                FROM CHI_TIET_PHIEU_SUA_CHUA CTPSC
-                LEFT JOIN CHI_TIET_DICH_VU CTDV
-                    ON CTPSC.maPhieuSuaChua = CTDV.maPhieuSuaChua
-                """;
+        SELECT
+            COALESCE((
+                SELECT SUM(soLuong * donGia)
+                FROM CHI_TIET_PHIEU_SUA_CHUA
+            ), 0) AS tongTienPhuTung,
+
+            COALESCE((
+                SELECT SUM(thanhTien)
+                FROM CHI_TIET_DICH_VU
+            ), 0) AS tongTienDichVu,
+
+            COALESCE((
+                SELECT SUM(soLuong * donGia)
+                FROM CHI_TIET_PHIEU_SUA_CHUA
+            ), 0)
+            +
+            COALESCE((
+                SELECT SUM(thanhTien)
+                FROM CHI_TIET_DICH_VU
+            ), 0) AS tongCong
+        """;
 
         try (
                 Connection conn = connectSQL.getConnection();
@@ -393,55 +261,6 @@ public class DAO_KeToan {
                 )
                 FROM HOA_DON
                 WHERE maHoaDon LIKE 'HD%'
-                """;
-
-        try (
-                Connection conn = connectSQL.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()
-        ) {
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-        }
-
-        return 0;
-    }
-
-    public List<String> layMaPhieuSuaChuaDaHoanThanh()
-            throws SQLException {
-
-        List<String> danhSach = new ArrayList<>();
-
-        String sql = """
-                SELECT maPhieuSuaChua
-                FROM PHIEU_SUA_CHUA
-                WHERE trangThai = N'Hoàn thành'
-                ORDER BY maPhieuSuaChua
-                """;
-
-        try (
-                Connection conn = connectSQL.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()
-        ) {
-            while (rs.next()) {
-                danhSach.add(rs.getString("maPhieuSuaChua"));
-            }
-        }
-
-        return danhSach;
-    }
-
-    public int laySoChiTietHoaDonLonNhat() throws SQLException {
-
-        String sql = """
-                SELECT ISNULL(
-                    MAX(TRY_CAST(SUBSTRING(maChiTietHD, 5, 20) AS INT)),
-                    0
-                )
-                FROM CHI_TIET_HOA_DON
-                WHERE maChiTietHD LIKE 'CTHD%'
                 """;
 
         try (
@@ -572,31 +391,7 @@ public class DAO_KeToan {
 
         return ds;
     }
-    public String layPhuongThucTheoHoaDon(String maHoaDon)
-            throws SQLException {
 
-        String sql = """
-        SELECT PT.tenPhuongThuc
-        FROM HOA_DON HD
-        INNER JOIN PHUONG_THUC_THANH_TOAN PT
-            ON HD.maPhuongThuc = PT.maPhuongThuc
-        WHERE HD.maHoaDon = ?
-        """;
-
-        try (
-                Connection conn = connectSQL.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)
-        ) {
-            ps.setString(1, maHoaDon);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getString("tenPhuongThuc");
-                }
-            }
-        }
-        return "";
-    }
     public ThongTinHoaDon layThongTinChungTheoHoaDon(String maHoaDon)
             throws SQLException {
 
@@ -820,6 +615,4 @@ public class DAO_KeToan {
 
         return null;
     }
-
-
 }

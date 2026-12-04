@@ -453,7 +453,6 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
 
             case HOA_DON_THANH_TOAN:          hienThi(new ManHinhLapHoaDon()); return true;
             case DANH_SACH_PHIEU_HOAN_THANH:  hienThi(new ManHinhDanhSachPhieuSuaChuaDaHoanThanh()); return true;
-            case CONG_NO:                     hienThi(new ManHinhDanhSachKHNo()); return true;
             case CA_THU_NGAN:                 hienThi(new ManHinhQuanLyCa()); return true;
 
             case THONG_KE_DOANH_THU:          hienThi(new ManHinhThongKeDoanhThu()); return true;
