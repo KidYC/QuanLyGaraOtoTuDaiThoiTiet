@@ -4,6 +4,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import DB.connectSQL;
+import Entity.LeTan;
 import Entity.PhieuTiepNhan;
 import Entity.PhieuTiepNhan_DTO;
 import Entity.Xe;
@@ -12,7 +13,12 @@ public class PhieuTiepNhan_DAO {
 
     public List<PhieuTiepNhan> getAllPhieuTiepNhan() throws SQLException {
         List<PhieuTiepNhan> ds = new ArrayList<>();
-        String sql = "SELECT * FROM PHIEU_TIEP_NHAN";
+        String sql = "SELECT ptn.maPhieuTiepNhan, ptn.ngayTiepNhan, ptn.tinhTrangXe, " +
+                "ptn.yeuCauKH, ptn.trangThai, ptn.bienSo, ptn.maNhanVien, nv.hoTen AS tenLeTan " +
+                "FROM PHIEU_TIEP_NHAN ptn " +
+                "LEFT JOIN LE_TAN lt ON ptn.maNhanVien = lt.maNhanVien " +
+                "LEFT JOIN NHAN_VIEN nv ON lt.maNhanVien = nv.maNhanVien";
+
         try (Connection conn = connectSQL.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -20,13 +26,22 @@ public class PhieuTiepNhan_DAO {
                 Xe xe = new Xe();
                 xe.setBienSo(rs.getString("bienSo"));
 
+                LeTan lt = null;
+                String maNV = rs.getString("maNhanVien");
+                if (maNV != null) {
+                    lt = new LeTan();
+                    lt.setMaNhanVien(maNV);
+                    lt.setHoTen(rs.getString("tenLeTan"));
+                }
+
                 ds.add(new PhieuTiepNhan(
                         rs.getString("maPhieuTiepNhan"),
                         rs.getDate("ngayTiepNhan"),
                         rs.getString("tinhTrangXe"),
                         rs.getString("yeuCauKH"),
                         rs.getString("trangThai"),
-                        xe
+                        xe,
+                        lt
                 ));
             }
         }
@@ -88,8 +103,8 @@ public class PhieuTiepNhan_DAO {
     }
 
     public boolean themPhieuTiepNhan(PhieuTiepNhan ptn) throws SQLException {
-        String sql = "INSERT INTO PHIEU_TIEP_NHAN (maPhieuTiepNhan, ngayTiepNhan, tinhTrangXe, yeuCauKH, trangThai, bienSo) " +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO PHIEU_TIEP_NHAN (maPhieuTiepNhan, ngayTiepNhan, tinhTrangXe, yeuCauKH, trangThai, bienSo, maNhanVien) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = connectSQL.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -100,6 +115,13 @@ public class PhieuTiepNhan_DAO {
             ps.setString(4, ptn.getYeuCauKH());
             ps.setString(5, ptn.getTrangThai());
             ps.setString(6, ptn.getBienSo());
+
+            // Bổ sung truyền maNhanVien (cho phép null nếu chưa gắn lễ tân)
+            if (ptn.getMaNhanVien() != null && !ptn.getMaNhanVien().trim().isEmpty()) {
+                ps.setString(7, ptn.getMaNhanVien());
+            } else {
+                ps.setNull(7, Types.VARCHAR);
+            }
 
             return ps.executeUpdate() > 0;
         }

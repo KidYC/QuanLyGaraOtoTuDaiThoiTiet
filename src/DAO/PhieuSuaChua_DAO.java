@@ -76,21 +76,34 @@ public class PhieuSuaChua_DAO {
     }
 
     public boolean themPhieuSuaChua(PhieuSuaChua psc) throws SQLException {
+        String sqlCheckNV = "IF NOT EXISTS (SELECT 1 FROM NHAN_VIEN WHERE maNhanVien = ?) "
+                + "INSERT INTO NHAN_VIEN (maNhanVien, hoTen, trangThai) VALUES (?, N'Kỹ thuật viên / Quản lý', N'Đang làm việc')";
+
         String sqlCheckKTV = "IF NOT EXISTS (SELECT 1 FROM KY_THUAT_VIEN WHERE maKTV = ?) "
-                + "INSERT INTO KY_THUAT_VIEN (maKTV, hoTen) VALUES (?, N'Kỹ thuật viên / Quản lý')";
+                + "INSERT INTO KY_THUAT_VIEN (maKTV, tinhTrangCongViec) VALUES (?, N'Đang bận')";
 
         String sqlInsertPSC = "INSERT INTO PHIEU_SUA_CHUA "
                 + "(maPhieuSuaChua, ngayLap, ngayIn, trangThai, bienSo, maKTV, maPhieuTiepNhan, loiPhatHien, nguyenNhan, deXuatSuaChua) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = connectSQL.getConnection()) {
+            String maKTV = (psc.getKyThuatVien() != null) ? psc.getKyThuatVien().getMaKTV() : "";
+
+            // 1. Đảm bảo mã tồn tại ở bảng cha NHAN_VIEN trước
+            try (PreparedStatement psNV = conn.prepareStatement(sqlCheckNV)) {
+                psNV.setString(1, maKTV);
+                psNV.setString(2, maKTV);
+                psNV.executeUpdate();
+            }
+
+            // 2. Đảm bảo mã tồn tại ở bảng con KY_THUAT_VIEN
             try (PreparedStatement psKTV = conn.prepareStatement(sqlCheckKTV)) {
-                String maKTV = (psc.getKyThuatVien() != null) ? psc.getKyThuatVien().getMaKTV() : "";
                 psKTV.setString(1, maKTV);
                 psKTV.setString(2, maKTV);
                 psKTV.executeUpdate();
             }
 
+            // 3. Thêm phiếu sửa chữa
             try (PreparedStatement ps = conn.prepareStatement(sqlInsertPSC)) {
                 ps.setString(1, psc.getMaPhieuSuaChua());
                 ps.setDate(2, psc.getNgayLap());
