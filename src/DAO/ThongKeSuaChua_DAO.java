@@ -23,7 +23,7 @@ public class ThongKeSuaChua_DAO {
                         rs.getString("maPhieuSuaChua"),
                         rs.getDate("ngayLap"),
                         rs.getString("maKTV"),
-                        rs.getString("trangThai"), // Đã sửa từ tinhTrang thành trangThai ở đây
+                        rs.getString("trangThai"),
                         rs.getInt("tongSoPhuTungDung"),
                         rs.getDouble("tongTienVatTu")
                 );

@@ -16,10 +16,11 @@ public class PhieuNhapKho_DAO {
     public List<PhieuNhapKho> getAllPhieuNhap() throws SQLException {
         List<PhieuNhapKho> ds = new ArrayList<>();
         String sql = "SELECT pn.maPhieuNhap, pn.ngayNhap, pn.tongTienNhap, "
-                + "tk.maNhanVien, tk.hoTen AS tenThuKho, tk.soDienThoai AS sdtThuKho, "
+                + "tk.maNhanVien, nv.hoTen AS tenThuKho, nv.soDienThoai AS sdtThuKho, "
                 + "ncc.maNhaCungCap, ncc.tenNhaCungCap, ncc.soDienThoai AS sdtNCC, ncc.diaChi, ncc.email "
                 + "FROM PHIEU_NHAP_KHO pn "
                 + "LEFT JOIN THU_KHO tk ON pn.maNhanVien = tk.maNhanVien "
+                + "LEFT JOIN NHAN_VIEN nv ON tk.maNhanVien = nv.maNhanVien "
                 + "LEFT JOIN NHA_CUNG_CAP ncc ON pn.maNhaCungCap = ncc.maNhaCungCap "
                 + "ORDER BY pn.ngayNhap DESC";
         try (Connection conn = connectSQL.getConnection();
@@ -44,10 +45,11 @@ public class PhieuNhapKho_DAO {
     // 1b. READ: Tìm một phiếu nhập theo mã
     public PhieuNhapKho timPhieuNhapTheoMa(String maPhieuNhap) throws SQLException {
         String sql = "SELECT pn.maPhieuNhap, pn.ngayNhap, pn.tongTienNhap, "
-                + "tk.maNhanVien, tk.hoTen AS tenThuKho, tk.soDienThoai AS sdtThuKho, "
+                + "tk.maNhanVien, nv.hoTen AS tenThuKho, nv.soDienThoai AS sdtThuKho, "
                 + "ncc.maNhaCungCap, ncc.tenNhaCungCap, ncc.soDienThoai AS sdtNCC, ncc.diaChi, ncc.email "
                 + "FROM PHIEU_NHAP_KHO pn "
                 + "LEFT JOIN THU_KHO tk ON pn.maNhanVien = tk.maNhanVien "
+                + "LEFT JOIN NHAN_VIEN nv ON tk.maNhanVien = nv.maNhanVien "
                 + "LEFT JOIN NHA_CUNG_CAP ncc ON pn.maNhaCungCap = ncc.maNhaCungCap "
                 + "WHERE pn.maPhieuNhap = ?";
         try (Connection conn = connectSQL.getConnection();

@@ -1,75 +1,53 @@
-
 package Entity;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
 
-public class KeToan {
-    private NhanVien maNhanVien;
-    private String hoTen;
-    private String soDienThoai;
-    private String diaChi;
-    private LocalDateTime ngayVaoLam;
-    private String trangThai;
+public class KeToan extends NhanVien {
 
     public KeToan() {
+        super();
     }
 
-    public KeToan(NhanVien maNhanVien, String hoTen,
-                  String soDienThoai, String diaChi,
-                  LocalDateTime ngayVaoLam, String trangThai) {
-        this.maNhanVien = maNhanVien;
-        this.hoTen = hoTen;
-        this.soDienThoai = soDienThoai;
-        this.diaChi = diaChi;
-        this.ngayVaoLam = ngayVaoLam;
-        this.trangThai = trangThai;
+    // Constructor chuẩn kế thừa từ NhanVien
+    public KeToan(String maNhanVien, String hoTen, String soDienThoai, String diaChi, Date ngayVaoLam, String trangThai) {
+        super(maNhanVien, hoTen, soDienThoai, diaChi, ngayVaoLam, trangThai);
     }
 
-    public NhanVien getMaNhanVien() {
-        return maNhanVien;
+    // Giữ lại Constructor cũ (nhận đối tượng NhanVien và LocalDateTime) để không làm lỗi View/DAO cũ
+    public KeToan(NhanVien nv, LocalDateTime ngayVaoLam) {
+        super();
+        if (nv != null) {
+            this.maNhanVien = nv.getMaNhanVien();
+            this.hoTen = nv.getHoTen();
+            this.soDienThoai = nv.getSoDienThoai();
+            this.diaChi = nv.getDiaChi();
+            this.trangThai = nv.getTrangThai();
+        }
+        if (ngayVaoLam != null) {
+            this.ngayVaoLam = Date.from(ngayVaoLam.atZone(ZoneId.systemDefault()).toInstant());
+        }
     }
 
-    public void setMaNhanVien(NhanVien maNhanVien) {
-        this.maNhanVien = maNhanVien;
+    // Giữ lại setter nhận đối tượng NhanVien để tương thích code cũ của nhóm
+    public void setMaNhanVien(NhanVien nv) {
+        if (nv != null) {
+            this.maNhanVien = nv.getMaNhanVien();
+            this.hoTen = nv.getHoTen();
+            this.soDienThoai = nv.getSoDienThoai();
+            this.diaChi = nv.getDiaChi();
+            this.ngayVaoLam = nv.getNgayVaoLam();
+            this.trangThai = nv.getTrangThai();
+        }
     }
 
-    public String getHoTen() {
-        return hoTen;
+    // Helper lấy mã nhân viên dạng String (gọi từ lớp cha)
+    public String getMaKeToan() {
+        return this.maNhanVien;
     }
 
-    public void setHoTen(String hoTen) {
-        this.hoTen = hoTen;
-    }
-
-    public String getSoDienThoai() {
-        return soDienThoai;
-    }
-
-    public void setSoDienThoai(String soDienThoai) {
-        this.soDienThoai = soDienThoai;
-    }
-
-    public String getDiaChi() {
-        return diaChi;
-    }
-
-    public void setDiaChi(String diaChi) {
-        this.diaChi = diaChi;
-    }
-
-    public LocalDateTime getNgayVaoLam() {
-        return ngayVaoLam;
-    }
-
-    public void setNgayVaoLam(LocalDateTime ngayVaoLam) {
-        this.ngayVaoLam = ngayVaoLam;
-    }
-
-    public String getTrangThai() {
-        return trangThai;
-    }
-
-    public void setTrangThai(String trangThai) {
-        this.trangThai = trangThai;
+    public void setMaKeToan(String maKeToan) {
+        this.maNhanVien = maKeToan;
     }
 }

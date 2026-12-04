@@ -36,7 +36,7 @@ CREATE TABLE HANG_XE (
 );
 GO
 
---Bảng Dòng Xe
+-- Bảng Dòng Xe
 CREATE TABLE DONG_XE (
                          maDongXe VARCHAR(20) PRIMARY KEY,
                          tenDongXe NVARCHAR(100) NOT NULL,
@@ -56,65 +56,65 @@ CREATE TABLE XE (
 );
 GO
 
--- 3. Bảng Nhân Viên: lưu thông tin chung của tất cả nhân viên
+-- 3. Bảng Nhân Viên
 CREATE TABLE NHAN_VIEN (
-    maNhanVien VARCHAR(20) PRIMARY KEY,
-    hoTen NVARCHAR(100) NOT NULL,
-    soDienThoai VARCHAR(15),
-    diaChi NVARCHAR(200),
-    ngayVaoLam DATE DEFAULT CAST(GETDATE() AS DATE),
-    trangThai NVARCHAR(50)
+                           maNhanVien VARCHAR(20) PRIMARY KEY,
+                           hoTen NVARCHAR(100) NOT NULL,
+                           soDienThoai VARCHAR(15),
+                           diaChi NVARCHAR(200),
+                           ngayVaoLam DATE DEFAULT CAST(GETDATE() AS DATE),
+                           trangThai NVARCHAR(50)
 );
 GO
 
--- 4. Bảng Kỹ Thuật Viên: chỉ lưu thông tin riêng của kỹ thuật viên
+-- 4. Bảng Kỹ Thuật Viên
 CREATE TABLE KY_THUAT_VIEN (
-    maKTV VARCHAR(20) PRIMARY KEY,
-    tinhTrangCongViec NVARCHAR(50),
-    FOREIGN KEY (maKTV) REFERENCES NHAN_VIEN(maNhanVien)
+                               maKTV VARCHAR(20) PRIMARY KEY,
+                               tinhTrangCongViec NVARCHAR(50),
+                               FOREIGN KEY (maKTV) REFERENCES NHAN_VIEN(maNhanVien)
 );
 GO
 
 -- 5. Bảng Kế Toán
 CREATE TABLE KE_TOAN (
-    maNhanVien VARCHAR(20) PRIMARY KEY,
-    FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
+                         maNhanVien VARCHAR(20) PRIMARY KEY,
+                         FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
 );
 GO
 
 -- 6. Bảng Thủ Kho
 CREATE TABLE THU_KHO (
-    maNhanVien VARCHAR(20) PRIMARY KEY,
-    FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
+                         maNhanVien VARCHAR(20) PRIMARY KEY,
+                         FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
 );
 GO
 
 -- 7. Bảng Lễ Tân
 CREATE TABLE LE_TAN (
-    maNhanVien VARCHAR(20) PRIMARY KEY,
-    FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
+                        maNhanVien VARCHAR(20) PRIMARY KEY,
+                        FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
 );
 GO
 
 -- 8. Bảng Tài Khoản Đăng Nhập Tập Trung
 CREATE TABLE TAI_KHOAN (
-    maTaiKhoan VARCHAR(20) PRIMARY KEY,
-    tenDangNhap VARCHAR(50) NOT NULL UNIQUE,
-    matKhau VARCHAR(100) NOT NULL,
-    loaiTaiKhoan NVARCHAR(50),
-    maNhanVien VARCHAR(20) NULL,
-    FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
+                           maTaiKhoan VARCHAR(20) PRIMARY KEY,
+                           tenDangNhap VARCHAR(50) NOT NULL UNIQUE,
+                           matKhau VARCHAR(100) NOT NULL,
+                           loaiTaiKhoan NVARCHAR(50),
+                           maNhanVien VARCHAR(20) NULL,
+                           FOREIGN KEY (maNhanVien) REFERENCES NHAN_VIEN(maNhanVien)
 );
 GO
 
--- 8. Bảng Phương Thức Thanh Toán
+-- 9. Bảng Phương Thức Thanh Toán
 CREATE TABLE PHUONG_THUC_THANH_TOAN (
                                         maPhuongThuc VARCHAR(20) PRIMARY KEY,
                                         tenPhuongThuc NVARCHAR(50) NOT NULL
 );
 GO
 
--- 9. Bảng Danh Mục Dịch Vụ
+-- 10. Bảng Danh Mục Dịch Vụ
 CREATE TABLE DICH_VU (
                          maDichVu VARCHAR(20) PRIMARY KEY,
                          tenDichVu NVARCHAR(100) NOT NULL,
@@ -124,7 +124,7 @@ CREATE TABLE DICH_VU (
 );
 GO
 
--- 10. Bảng Kho
+-- 11. Bảng Kho
 CREATE TABLE KHO (
                      maKho VARCHAR(20) PRIMARY KEY,
                      tenKho NVARCHAR(100) NOT NULL,
@@ -132,7 +132,7 @@ CREATE TABLE KHO (
 );
 GO
 
--- 11. Bảng Nhà Cung Cấp
+-- 12. Bảng Nhà Cung Cấp
 CREATE TABLE NHA_CUNG_CAP (
                               maNhaCungCap VARCHAR(20) PRIMARY KEY,
                               tenNhaCungCap NVARCHAR(100) NOT NULL,
@@ -142,7 +142,7 @@ CREATE TABLE NHA_CUNG_CAP (
 );
 GO
 
--- 12. Bảng Phụ Tùng
+-- 13. Bảng Phụ Tùng
 CREATE TABLE PHU_TUNG (
                           maPhuTung VARCHAR(20) PRIMARY KEY,
                           tenPhuTung NVARCHAR(100) NOT NULL,
@@ -155,7 +155,7 @@ CREATE TABLE PHU_TUNG (
 );
 GO
 
--- 13. Bảng Phiếu Tiếp Nhận
+-- 14. Bảng Phiếu Tiếp Nhận
 CREATE TABLE PHIEU_TIEP_NHAN (
                                  maPhieuTiepNhan VARCHAR(20) PRIMARY KEY,
                                  ngayTiepNhan DATETIME DEFAULT GETDATE(),
@@ -163,13 +163,13 @@ CREATE TABLE PHIEU_TIEP_NHAN (
                                  yeuCauKH NVARCHAR(MAX),
                                  trangThai NVARCHAR(50),
                                  bienSo VARCHAR(20),
-                                 maNhanVien VARCHAR(20), -- Thêm cột mã lễ tân lập phiếu
+                                 maNhanVien VARCHAR(20),
                                  FOREIGN KEY (bienSo) REFERENCES XE(bienSo),
                                  FOREIGN KEY (maNhanVien) REFERENCES LE_TAN(maNhanVien)
 );
 GO
 
--- 14. Bảng Phiếu Sửa Chữa
+-- 15. Bảng Phiếu Sửa Chữa
 CREATE TABLE PHIEU_SUA_CHUA (
                                 maPhieuSuaChua VARCHAR(20) PRIMARY KEY,
                                 ngayLap DATETIME DEFAULT GETDATE(),
@@ -193,8 +193,7 @@ CREATE TABLE PHIEU_SUA_CHUA (
 );
 GO
 
-
--- 15. Bảng Chi Tiết Vật Tư Sửa Chữa
+-- 16. Bảng Chi Tiết Vật Tư Sửa Chữa
 CREATE TABLE CHI_TIET_PHIEU_SUA_CHUA (
                                          maPhieuSuaChua VARCHAR(20),
                                          maPhuTung VARCHAR(20),
@@ -206,7 +205,7 @@ CREATE TABLE CHI_TIET_PHIEU_SUA_CHUA (
 );
 GO
 
--- 16. Bảng Danh Sách Phụ Tùng Dùng Cho Báo Giá
+-- 17. Bảng Danh Sách Phụ Tùng Dùng Cho Báo Giá
 CREATE TABLE DANH_SACH_PHU_TUNG (
                                     maPhieuSuaChua VARCHAR(20),
                                     maPhuTung VARCHAR(20),
@@ -218,7 +217,7 @@ CREATE TABLE DANH_SACH_PHU_TUNG (
 );
 GO
 
--- 17. Bảng Chi Tiết Dịch Vụ Thực Hiện
+-- 18. Bảng Chi Tiết Dịch Vụ Thực Hiện
 CREATE TABLE CHI_TIET_DICH_VU (
                                   maPhieuSuaChua VARCHAR(20),
                                   maDichVu VARCHAR(20),
@@ -231,7 +230,7 @@ CREATE TABLE CHI_TIET_DICH_VU (
 );
 GO
 
--- 18. Bảng Hóa Đơn
+-- 19. Bảng Hóa Đơn
 CREATE TABLE HOA_DON (
                          maHoaDon VARCHAR(20) PRIMARY KEY,
                          ngayLap DATETIME DEFAULT GETDATE(),
@@ -244,7 +243,7 @@ CREATE TABLE HOA_DON (
 );
 GO
 
--- 19. Bảng Chi Tiết Hóa Đơn
+-- 20. Bảng Chi Tiết Hóa Đơn
 CREATE TABLE CHI_TIET_HOA_DON (
                                   maChiTietHD VARCHAR(20) PRIMARY KEY,
                                   maHD VARCHAR(20) NOT NULL,
@@ -266,7 +265,7 @@ CREATE TABLE CHI_TIET_HOA_DON (
 );
 GO
 
--- 20. Bảng Phiếu Nhập Kho
+-- 21. Bảng Phiếu Nhập Kho
 CREATE TABLE PHIEU_NHAP_KHO (
                                 maPhieuNhap VARCHAR(20) PRIMARY KEY,
                                 ngayNhap DATETIME DEFAULT GETDATE(),
@@ -278,7 +277,7 @@ CREATE TABLE PHIEU_NHAP_KHO (
 );
 GO
 
--- 21. Bảng Chi Tiết Phiếu Nhập Kho
+-- 22. Bảng Chi Tiết Phiếu Nhập Kho
 CREATE TABLE CHI_TIET_PHIEU_NHAP (
                                      maPhieuNhap VARCHAR(20),
                                      maPhuTung VARCHAR(20),
@@ -291,7 +290,7 @@ CREATE TABLE CHI_TIET_PHIEU_NHAP (
 );
 GO
 
--- 22. Bảng Cảnh Báo Tồn Kho
+-- 23. Bảng Cảnh Báo Tồn Kho
 CREATE TABLE CANH_BAO_TON_KHO (
                                   maCanhBao VARCHAR(20) PRIMARY KEY,
                                   maPhuTung VARCHAR(20),
@@ -302,7 +301,7 @@ CREATE TABLE CANH_BAO_TON_KHO (
 );
 GO
 
--- 23. Bảng Phiếu Kiểm Kê
+-- 24. Bảng Phiếu Kiểm Kê
 CREATE TABLE PHIEU_KIEM_KE (
                                maPhieuKiemKe VARCHAR(20) PRIMARY KEY,
                                ngayKiemKe DATETIME DEFAULT GETDATE(),
@@ -312,7 +311,7 @@ CREATE TABLE PHIEU_KIEM_KE (
 );
 GO
 
--- 24. Bảng Chi Tiết Kiểm Kê
+-- 25. Bảng Chi Tiết Kiểm Kê
 CREATE TABLE CHI_TIET_KIEM_KE (
                                   maPhieuKiemKe VARCHAR(20),
                                   maPhuTung VARCHAR(20),
@@ -326,52 +325,7 @@ CREATE TABLE CHI_TIET_KIEM_KE (
 );
 GO
 
--- 25. Bảng Danh Sách Khách Hàng Nợ
-CREATE TABLE danhsachKHno (
-                              maKhachHang VARCHAR(20) PRIMARY KEY,
-                              hoTen NVARCHAR(50),
-                              soDienThoai NVARCHAR(15),
-                              hanMucNo DECIMAL(18,2),
-                              tongNo DECIMAL(18,2),
-                              trangThai NVARCHAR(50),
-                              FOREIGN KEY (maKhachHang) REFERENCES KHACH_HANG(maKhachHang) ON DELETE CASCADE
-);
-GO
-
--- 26. Bảng lịch sử công nợ
-CREATE TABLE LICH_SU_CONG_NO (
-                                 maGiaoDich BIGINT IDENTITY(1,1) PRIMARY KEY,
-
-                                 maKhachHang VARCHAR(20) NOT NULL,
-
-                                 maHoaDon VARCHAR(20) NULL,
-
-                                 ngayGiaoDich DATETIME NOT NULL
-                                                              DEFAULT GETDATE(),
-
-                                 noiDung NVARCHAR(200) NOT NULL,
-
-                                 ghiNo DECIMAL(18,2) NOT NULL DEFAULT 0,
-
-                                 ghiCo DECIMAL(18,2) NOT NULL DEFAULT 0,
-
-                                 CONSTRAINT FK_LSCN_KHACH_HANG
-                                     FOREIGN KEY (maKhachHang)
-                                         REFERENCES KHACH_HANG(maKhachHang),
-
-                                 CONSTRAINT FK_LSCN_HOA_DON
-                                     FOREIGN KEY (maHoaDon)
-                                         REFERENCES HOA_DON(maHoaDon),
-
-                                 CONSTRAINT CK_LSCN_SoTien
-                                     CHECK (
-                                         ghiNo >= 0
-                                             AND ghiCo >= 0
-                                             AND NOT (ghiNo > 0 AND ghiCo > 0)
-                                         )
-);
-GO
--- 27 Bang ca lam viec
+-- 26. Bảng Ca Làm Việc
 CREATE TABLE CA_LAM_VIEC (
                              maCa VARCHAR(20) PRIMARY KEY,
                              maNhanVien VARCHAR(20) NOT NULL,
@@ -382,19 +336,14 @@ CREATE TABLE CA_LAM_VIEC (
                              chenhLech DECIMAL(18, 2) NULL,
                              trangThai NVARCHAR(30) NOT NULL DEFAULT N'Đang mở',
                              ghiChu NVARCHAR(500) NULL,
-
                              CONSTRAINT FK_CA_LAM_VIEC_KE_TOAN
-                                 FOREIGN KEY (maNhanVien)
-                                     REFERENCES KE_TOAN(maNhanVien),
-
+                                 FOREIGN KEY (maNhanVien) REFERENCES KE_TOAN(maNhanVien),
                              CONSTRAINT CK_CA_LAM_VIEC_TIEN
-                                 CHECK (
-                                     tienDauCa >= 0
-                                         AND (tienCuoiCa IS NULL OR tienCuoiCa >= 0)
-                                     )
+                                 CHECK (tienDauCa >= 0 AND (tienCuoiCa IS NULL OR tienCuoiCa >= 0))
 );
 GO
--- 28 Bang thanh toan
+
+-- 27. Bảng Thanh Toán
 CREATE TABLE THANH_TOAN (
                             maThanhToan VARCHAR(20) PRIMARY KEY,
                             maHoaDon VARCHAR(20) NOT NULL,
@@ -404,25 +353,18 @@ CREATE TABLE THANH_TOAN (
                             maNhanVien VARCHAR(20) NOT NULL,
                             trangThai NVARCHAR(30) NOT NULL DEFAULT N'Đã thanh toán',
                             ghiChu NVARCHAR(500),
-
                             CONSTRAINT FK_THANH_TOAN_HOA_DON
-                                FOREIGN KEY (maHoaDon)
-                                    REFERENCES HOA_DON(maHoaDon),
-
+                                FOREIGN KEY (maHoaDon) REFERENCES HOA_DON(maHoaDon),
                             CONSTRAINT FK_THANH_TOAN_PHUONG_THUC
-                                FOREIGN KEY (maPhuongThuc)
-                                    REFERENCES PHUONG_THUC_THANH_TOAN(maPhuongThuc),
-
+                                FOREIGN KEY (maPhuongThuc) REFERENCES PHUONG_THUC_THANH_TOAN(maPhuongThuc),
                             CONSTRAINT FK_THANH_TOAN_KE_TOAN
-                                FOREIGN KEY (maNhanVien)
-                                    REFERENCES KE_TOAN(maNhanVien),
-
+                                FOREIGN KEY (maNhanVien) REFERENCES KE_TOAN(maNhanVien),
                             CONSTRAINT CK_THANH_TOAN_SO_TIEN
                                 CHECK (soTienThanhToan >= 0)
 );
 GO
 
---29. Bảng Bảo Hành
+-- 28. Bảng Bảo Hành
 CREATE TABLE BAO_HANH (
                           maPhieuSuaChua VARCHAR(20) NOT NULL,
                           maDichVu       VARCHAR(20) NOT NULL,
@@ -440,18 +382,13 @@ GO
 -- PHẦN 2: THÊM DỮ LIỆU MẪU DML
 -- ==========================================================
 
--- Khách Hàng & Nợ
+-- Khách Hàng
 INSERT INTO KHACH_HANG (maKhachHang, hoTen, soDienThoai, diaChi, email, bienSo) VALUES
-                                                                                    ('KH01', N'Nguyễn Văn A', '0901234567', N'123 Nguyễn Trãi, Q1', 'nguyenvanA@gmail.com', '51G-123.45'),
-                                                                                    ('KH02', N'Trần Thị B', '0912345678', N'456 Lê Văn Việt, TP. Thủ Đức', 'tranthiB@gmail.com', '60B-987.65'),
-                                                                                    ('KH03', N'Lê Văn C', '0987654321', N'789 CMT8, Q3', 'levanC@gmail.com', '51K-555.88'),
-                                                                                    ('KH04', N'Phạm Minh Dung', '0984444444', N'12 Hoàng Văn Thụ, Tân Bình', 'dung.pham@gmail.com', '51A-888.88'),
-                                                                                    ('KH05', N'Đặng Quốc Hùng', '0985555555', N'88 Cộng Hòa, Tân Bình', 'hung.dang@gmail.com', '51K-999.99');
-
-INSERT INTO danhsachKHno (maKhachHang, hoTen, soDienThoai, hanMucNo, tongNo, trangThai) VALUES
-                                                                                            ('KH01', N'Nguyễn Văn A', '0901234567', 100000000, 30000000, N'Chưa vượt mức'),
-                                                                                            ('KH02', N'Trần Thị B', '0912345678', 200000000, 10000000, N'Chưa vượt mức'),
-                                                                                            ('KH03', N'Lê Văn C', '0987654321', 50000000, 2000000, N'Chưa vượt mức');
+('KH01', N'Nguyễn Văn A', '0901234567', N'123 Nguyễn Trãi, Q1', 'nguyenvanA@gmail.com', '51G-123.45'),
+('KH02', N'Trần Thị B', '0912345678', N'456 Lê Văn Việt, TP. Thủ Đức', 'tranthiB@gmail.com', '60B-987.65'),
+('KH03', N'Lê Văn C', '0987654321', N'789 CMT8, Q3', 'levanC@gmail.com', '51K-555.88'),
+('KH04', N'Phạm Minh Dung', '0984444444', N'12 Hoàng Văn Thụ, Tân Bình', 'dung.pham@gmail.com', '51A-888.88'),
+('KH05', N'Đặng Quốc Hùng', '0985555555', N'88 Cộng Hòa, Tân Bình', 'hung.dang@gmail.com', '51K-999.99');
 
 INSERT INTO HANG_XE (maHangXe, tenHangXe, xuatXu) VALUES
                                                       ('HX01', N'Toyota', N'Nhật Bản'),
@@ -527,7 +464,8 @@ INSERT INTO XE (bienSo, maDongXe, namSanXuat, maKhachHang) VALUES
 ('51A-888.88', 'DX12', 2022, 'KH04'),
 ('51K-999.99', 'DX08', 2023, 'KH05');
 GO
--- Nhân Viên: thông tin chung được lưu tập trung tại đây
+
+-- Nhân Viên
 INSERT INTO NHAN_VIEN (maNhanVien, hoTen, soDienThoai, diaChi, ngayVaoLam, trangThai) VALUES
 ('KTV01', N'Phan Xuân Phụng', '0901112233', N'Thủ Đức, TP.HCM', '2023-01-15', N'Đang làm việc'),
 ('KTV02', N'Nguyễn Hoàng Nam', '0902223344', N'Quận 9, TP.HCM', '2023-05-20', N'Đang làm việc'),
@@ -540,7 +478,7 @@ INSERT INTO NHAN_VIEN (maNhanVien, hoTen, soDienThoai, diaChi, ngayVaoLam, trang
 ('LT02', N'Nguyễn Mai Linh', '0938889900', N'Quận 10, TP.HCM', '2023-08-12', N'Đang làm việc');
 GO
 
--- Phân loại nhân viên theo bảng nghiệp vụ tương ứng
+-- Phân loại nhân viên
 INSERT INTO KY_THUAT_VIEN (maKTV, tinhTrangCongViec) VALUES
 ('KTV01', N'Đang rảnh'),
 ('KTV02', N'Đang bận'),
@@ -681,7 +619,7 @@ GO
 
 -- Phiếu Nhập Kho
 INSERT INTO PHIEU_NHAP_KHO
-    (maPhieuNhap, ngayNhap, tongTienNhap, maNhanVien, maNhaCungCap)
+(maPhieuNhap, ngayNhap, tongTienNhap, maNhanVien, maNhaCungCap)
 VALUES
 ('PNK01', '2026-01-10 08:30:00', 19500000, 'TK01', 'NCC01'),
 ('PNK02', '2026-04-12 09:15:00', 24300000, 'TK02', 'NCC02');
@@ -689,7 +627,7 @@ GO
 
 -- Chi Tiết Phiếu Nhập Kho
 INSERT INTO CHI_TIET_PHIEU_NHAP
-    (maPhieuNhap, maPhuTung, soLuongNhap, donGiaNhap, thanhTien)
+(maPhieuNhap, maPhuTung, soLuongNhap, donGiaNhap, thanhTien)
 VALUES
 ('PNK01', 'PT01', 20, 800000, 16000000),
 ('PNK01', 'PT02', 10, 350000, 3500000),
@@ -699,7 +637,7 @@ GO
 
 -- Cảnh Báo Tồn Kho
 INSERT INTO CANH_BAO_TON_KHO
-    (maCanhBao, maPhuTung, ngayCanhBao, loaiCanhBao, trangThaiDaXem)
+(maCanhBao, maPhuTung, ngayCanhBao, loaiCanhBao, trangThaiDaXem)
 VALUES
 ('CBTK01', 'PT02', '2026-10-25 08:00:00', N'Kiểm tra mức tồn kho', 0),
 ('CBTK02', 'PT04', '2026-10-28 08:00:00', N'Đối chiếu số lượng tồn kho', 1);
@@ -707,7 +645,7 @@ GO
 
 -- Phiếu Kiểm Kê
 INSERT INTO PHIEU_KIEM_KE
-    (maPhieuKiemKe, ngayKiemKe, trangThai, maNhanVien)
+(maPhieuKiemKe, ngayKiemKe, trangThai, maNhanVien)
 VALUES
 ('PKK01', '2026-10-25 08:00:00', N'Đã hoàn thành', 'TK01'),
 ('PKK02', '2026-10-30 08:00:00', N'Đã hoàn thành', 'TK02');
@@ -715,7 +653,7 @@ GO
 
 -- Chi Tiết Kiểm Kê
 INSERT INTO CHI_TIET_KIEM_KE
-    (maPhieuKiemKe, maPhuTung, soLuongHeThong, soLuongThucTe, chenhLech, lyDoChenhLech)
+(maPhieuKiemKe, maPhuTung, soLuongHeThong, soLuongThucTe, chenhLech, lyDoChenhLech)
 VALUES
 ('PKK01', 'PT01', 45, 45, 0, N'Không có chênh lệch'),
 ('PKK01', 'PT02', 15, 14, -1, N'Thiếu 1 bộ khi kiểm kê'),
@@ -729,122 +667,89 @@ GO
 
 -- Phiếu Sửa Chữa
 INSERT INTO PHIEU_SUA_CHUA (
-    maPhieuSuaChua,
-    ngayLap,
-    ngayIn,
-    ngayDuKienHoanThanh,
-    trangThai,
-    bienSo,
-    maKTV,
-    maPhieuTiepNhan,
-    loiPhatHien,
-    nguyenNhan,
-    deXuatSuaChua,
-    tienDo,
-    ghiChu,
-    ketQuaKCS,
-    ghiChuKCS,
-    ngayKiemTraKCS
+    maPhieuSuaChua, ngayLap, ngayIn, ngayDuKienHoanThanh, trangThai,
+    bienSo, maKTV, maPhieuTiepNhan, loiPhatHien, nguyenNhan, deXuatSuaChua,
+    tienDo, ghiChu, ketQuaKCS, ghiChuKCS, ngayKiemTraKCS
 )
 VALUES
-    (
-        'PSC01', '2026-02-15 09:00:00', '2026-02-15 11:00:00',
-        '2026-02-15 17:00:00', N'Hoàn thành',
-        '51G-123.45', 'KTV01', 'PTN01',
-        N'Dầu nhớt động cơ đã đen, lọc nhớt bám nhiều cặn bẩn.',
-        N'Xe tới hạn bảo dưỡng định kỳ (đã chạy đủ 5000km).',
-        N'Thay nhớt động cơ, thay lọc nhớt, vệ sinh lọc gió.',
-        100,
-        N'Đã hoàn tất thay nhớt và kiểm tra động cơ tổng quát.',
-        N'Đạt',
-        N'Động cơ hoạt động ổn định, không phát hiện tiếng ồn bất thường.',
-        '2026-02-16'
-    ),
-    (
-        'PSC02', '2026-03-20 10:00:00', '2026-03-20 12:00:00',
-        '2026-03-20 16:00:00', N'Hoàn thành',
-        '60B-987.65', 'KTV02', 'PTN02',
-        N'Má phanh trước mòn mỏng, gần sát tới đĩa phanh. Đĩa phanh có vệt xước nhẹ.',
-        N'Hao mòn tự nhiên trong quá trình sử dụng.',
-        N'Thay bộ má phanh trước mới, vệ sinh cụm heo dầu phanh.',
-        100,
-        N'Đã thay má phanh và vệ sinh heo dầu thành công.',
-        N'Không đạt',
-        N'Hệ thống phanh chưa đạt yêu cầu, cần kiểm tra và điều chỉnh lại.',
-        '2026-03-21'
-    ),
-    (
-        'PSC03', '2026-05-15 09:00:00', '2026-05-15 10:30:00',
-        '2026-05-16 17:00:00', N'Hoàn thành',
-        '51A-888.88', 'KTV01', 'PTN03',
-        N'Máy nổ rung giật mạnh ở vòng tua thấp, đồng hồ báo đèn Check Engine.',
-        N'Chết bô bin đánh lửa máy số 2, bugi bám muội đen.',
-        N'Thay bô bin máy số 2, vệ sinh lại 4 bugi và dùng máy đọc lỗi xóa mã lỗi.',
-        100,
-        N'Đã thay bô bin và xóa mã lỗi trên xe.',
-        N'Đạt',
-        N'Hệ thống đèn chiếu sáng hoạt động tốt, các kết nối điện ổn định.',
-        '2026-05-17'
-    ),
-    (
-        'PSC04', '2026-08-20 10:00:00', '2026-08-20 11:30:00',
-        '2026-08-21 17:00:00', N'Hoàn thành',
-        '51K-999.99', 'KTV02', 'PTN04',
-        N'Xe chạy ỳ, hao xăng hơn bình thường, kim phun có hiện tượng đái xăng do cặn bẩn.',
-        N'Sử dụng xăng kém chất lượng lâu ngày sinh cặn.',
-        N'Xúc rửa súc béc, vệ sinh kim phun bằng dung dịch chuyên dụng 3M.',
-        100,
-        N'Đã vệ sinh kim phun, xe chạy bốc trở lại.',
-        N'Đạt',
-        N'Đã khắc phục tình trạng rung lắc, xe vận hành bình thường khi chạy thử.',
-        '2026-08-22'
-    ),
-    (
-        'PSC05', '2026-09-15 08:30:00', '2026-09-15 10:00:00',
-        '2026-09-16 17:00:00', N'Hoàn thành',
-        '51K-555.88', 'KTV01', 'PTN05',
-        N'Điều hòa làm mát yếu, nhiệt độ trong cabin không đạt yêu cầu.',
-        N'Hệ thống điều hòa thiếu gas, lọc gió điều hòa bám nhiều bụi bẩn.',
-        N'Kiểm tra rò rỉ gas, nạp gas điều hòa và thay lọc gió cabin.',
-        100,
-        N'Đã nạp gas và thay lọc gió cabin.',
-        N'Không đạt',
-        N'Điều hòa làm mát chưa đủ công suất, yêu cầu kiểm tra lại hệ thống gas.',
-        '2026-09-17'
-    ),
-    (
-        'PSC06', '2026-10-24 11:30:00', '2026-10-24 13:00:00',
-        '2026-10-26 17:00:00', N'Đang sửa chữa',
-        '51G-123.45', 'KTV01', 'PTN06',
-        N'Dây curoa máy phát rạn nứt nhiều đường, ắc quy đo được dòng điện thấp.',
-        N'Linh kiện cao su lão hóa theo thời gian, bình ắc quy xuống cấp.',
-        N'Thay dây curoa tổng, kích sạc lại ắc quy kiểm tra thêm.',
-        60,
-        N'Đang tháo dây curoa cũ, chuẩn bị lắp dây mới.',
-        N'Chưa kiểm tra',
-        N'Đang trong quá trình sửa chữa, chưa thực hiện KCS.',
-        '2026-10-26'
-    ),
-    (
-        'PSC07', '2026-10-28 09:00:00', '2026-10-28 10:00:00',
-        '2026-11-03 17:00:00', N'Đang sửa chữa',
-        '51A-888.88', 'KTV01', 'PTN07',
-        N'Kiểm tra tổng quát định kỳ các chi tiết gầm máy.',
-        N'Xe di chuyển đường dài thường xuyên.',
-        N'Bảo dưỡng hệ thống treo và siết lại ốc gầm.',
-        40,
-        N'Đang tiến hành kiểm tra phần gầm xe.',
-        N'Chưa kiểm tra',
-        N'Đang thực hiện, chờ hoàn thiện để KCS.',
-        '2026-11-03'
-    );
+(
+    'PSC01', '2026-02-15 09:00:00', '2026-02-15 11:00:00',
+    '2026-02-15 17:00:00', N'Hoàn thành',
+    '51G-123.45', 'KTV01', 'PTN01',
+    N'Dầu nhớt động cơ đã đen, lọc nhớt bám nhiều cặn bẩn.',
+    N'Xe tới hạn bảo dưỡng định kỳ (đã chạy đủ 5000km).',
+    N'Thay nhớt động cơ, thay lọc nhớt, vệ sinh lọc gió.',
+    100, N'Đã hoàn tất thay nhớt và kiểm tra động cơ tổng quát.',
+    N'Đạt', N'Động cơ hoạt động ổn định, không phát hiện tiếng ồn bất thường.', '2026-02-16'
+),
+(
+    'PSC02', '2026-03-20 10:00:00', '2026-03-20 12:00:00',
+    '2026-03-20 16:00:00', N'Hoàn thành',
+    '60B-987.65', 'KTV02', 'PTN02',
+    N'Má phanh trước mòn mỏng, gần sát tới đĩa phanh. Đĩa phanh có vệt xước nhẹ.',
+    N'Hao mòn tự nhiên trong quá trình sử dụng.',
+    N'Thay bộ má phanh trước mới, vệ sinh cụm heo dầu phanh.',
+    100, N'Đã thay má phanh và vệ sinh heo dầu thành công.',
+    N'Không đạt', N'Hệ thống phanh chưa đạt yêu cầu, cần kiểm tra và điều chỉnh lại.', '2026-03-21'
+),
+(
+    'PSC03', '2026-05-15 09:00:00', '2026-05-15 10:30:00',
+    '2026-05-16 17:00:00', N'Hoàn thành',
+    '51A-888.88', 'KTV01', 'PTN03',
+    N'Máy nổ rung giật mạnh ở vòng tua thấp, đồng hồ báo đèn Check Engine.',
+    N'Chết bô bin đánh lửa máy số 2, bugi bám muội đen.',
+    N'Thay bô bin máy số 2, vệ sinh lại 4 bugi và dùng máy đọc lỗi xóa mã lỗi.',
+    100, N'Đã thay bô bin và xóa mã lỗi trên xe.',
+    N'Đạt', N'Hệ thống đèn chiếu sáng hoạt động tốt, các kết nối điện ổn định.', '2026-05-17'
+),
+(
+    'PSC04', '2026-08-20 10:00:00', '2026-08-20 11:30:00',
+    '2026-08-21 17:00:00', N'Hoàn thành',
+    '51K-999.99', 'KTV02', 'PTN04',
+    N'Xe chạy ỳ, hao xăng hơn bình thường, kim phun có hiện tượng đái xăng do cặn bẩn.',
+    N'Sử dụng xăng kém chất lượng lâu ngày sinh cặn.',
+    N'Xúc rửa súc béc, vệ sinh kim phun bằng dung dịch chuyên dụng 3M.',
+    100, N'Đã vệ sinh kim phun, xe chạy bốc trở lại.',
+    N'Đạt', N'Đã khắc phục tình trạng rung lắc, xe vận hành bình thường khi chạy thử.', '2026-08-22'
+),
+(
+    'PSC05', '2026-09-15 08:30:00', '2026-09-15 10:00:00',
+    '2026-09-16 17:00:00', N'Hoàn thành',
+    '51K-555.88', 'KTV01', 'PTN05',
+    N'Điều hòa làm mát yếu, nhiệt độ trong cabin không đạt yêu cầu.',
+    N'Hệ thống điều hòa thiếu gas, lọc gió điều hòa bám nhiều bụi bẩn.',
+    N'Kiểm tra rò rỉ gas, nạp gas điều hòa và thay lọc gió cabin.',
+    100, N'Đã nạp gas và thay lọc gió cabin.',
+    N'Không đạt', N'Điều hòa làm mát chưa đủ công suất, yêu cầu kiểm tra lại hệ thống gas.', '2026-09-17'
+),
+(
+    'PSC06', '2026-10-24 11:30:00', '2026-10-24 13:00:00',
+    '2026-10-26 17:00:00', N'Đang sửa chữa',
+    '51G-123.45', 'KTV01', 'PTN06',
+    N'Dây curoa máy phát rạn nứt nhiều đường, ắc quy đo được dòng điện thấp.',
+    N'Linh kiện cao su lão hóa theo thời gian, bình ắc quy xuống cấp.',
+    N'Thay dây curoa tổng, kích sạc lại ắc quy kiểm tra thêm.',
+    60, N'Đang tháo dây curoa cũ, chuẩn bị lắp dây mới.',
+    N'Chưa kiểm tra', N'Đang trong quá trình sửa chữa, chưa thực hiện KCS.', '2026-10-26'
+),
+(
+    'PSC07', '2026-10-28 09:00:00', '2026-10-28 10:00:00',
+    '2026-11-03 17:00:00', N'Đang sửa chữa',
+    '51A-888.88', 'KTV01', 'PTN07',
+    N'Kiểm tra tổng quát định kỳ các chi tiết gầm máy.',
+    N'Xe di chuyển đường dài thường xuyên.',
+    N'Bảo dưỡng hệ thống treo và siết lại ốc gầm.',
+    40, N'Đang tiến hành kiểm tra phần gầm xe.',
+    N'Chưa kiểm tra', N'Đang thực hiện, chờ hoàn thiện để KCS.', '2026-11-03'
+);
 GO
+
 -- Chi Tiết Giao Dịch
 INSERT INTO CHI_TIET_DICH_VU (maPhieuSuaChua, maDichVu, soLuong, donGia) VALUES
-                                                                             ('PSC01', 'DV01', 1, 350000),
-                                                                             ('PSC02', 'DV02', 1, 500000),
-                                                                             ('PSC03', 'DV03', 1, 400000),
-                                                                             ('PSC04', 'DV04', 1, 500000);
+('PSC01', 'DV01', 1, 350000),
+('PSC02', 'DV02', 1, 500000),
+('PSC03', 'DV03', 1, 400000),
+('PSC04', 'DV04', 1, 500000);
 
 INSERT INTO DANH_SACH_PHU_TUNG (maPhieuSuaChua, maPhuTung, soLuongPhuTung, donGiaBan) VALUES
                                                                                           ('PSC01', 'PT01', 1, 1000000),
@@ -871,7 +776,6 @@ VALUES
     ('TT03', 'HD03', '2026-05-15 14:00:00', 600000, 'PT01', 'KT01', N'Đã thanh toán', N'Thanh toán tiền mặt'),
     ('TT04', 'HD04', '2026-08-20 15:00:00', 500000, 'PT02', 'KT01', N'Đã thanh toán', N'Thanh toán chuyển khoản');
 
-
 INSERT INTO CHI_TIET_HOA_DON
 (maChiTietHD, maHD, maPhuTung, maDichVu, noiDung, soLuong, donGia)
 VALUES
@@ -882,142 +786,14 @@ VALUES
     ('CTHD05', 'HD03', NULL, 'DV03', N'Cân chỉnh độ chụm', 1, 400000),
     ('CTHD06', 'HD03', 'PT03', NULL, N'Lọc gió điều hòa', 1, 200000),
     ('CTHD07', 'HD04', NULL, 'DV04', N'Vệ sinh kim phun', 1, 500000);
-INSERT INTO LICH_SU_CONG_NO
-(
-    maKhachHang,
-    ngayGiaoDich,
-    noiDung,
-    ghiNo,
-    ghiCo
-)
-VALUES
-    (
-        'KH01',
-        '2023-10-01 00:00:00',
-        N'Số dư đầu kỳ',
-        0,
-        0
-    ),
-    (
-        'KH01',
-        '2023-10-01 09:00:00',
-        N'Sửa xe 29H-123.45',
-        20000000,
-        0
-    ),
-
-    (
-        'KH01',
-        '2023-10-15 10:00:00',
-        N'Sửa xe 29H-456.78',
-        15000000,
-        0
-    ),
-    (
-        'KH01',
-        '2023-10-26 14:00:00',
-        N'Thu tiền mặt KH',
-        0,
-        10000000
-    );
-USE QuanLyGaraOToTuDaiThoiTiet;
 GO
 
-INSERT INTO LICH_SU_CONG_NO
-    (maKhachHang, maHoaDon, ngayGiaoDich, noiDung, ghiNo, ghiCo)
-VALUES
--- Khách hàng KH01
-('KH01', NULL, '2023-09-01 08:15:00', N'Phát sinh công nợ sửa chữa xe',2500000, 0),
-('KH01', NULL, '2023-09-03 10:30:00', N'Thanh toán một phần công nợ',0, 1000000),
-('KH01', NULL, '2023-09-05 14:45:00', N'Thay dầu và bảo dưỡng xe',1200000, 0),
-('KH01', NULL, '2023-09-10 09:20:00', N'Thanh toán công nợ',0, 500000),
-('KH01', NULL, '2023-09-15 16:10:00', N'Thay má phanh',1800000, 0),
-('KH01', NULL, '2023-09-20 11:05:00', N'Thanh toán một phần',0, 800000),
-('KH01', NULL, '2023-10-02 13:25:00', N'Sửa chữa hệ thống điện',2200000, 0),
-('KH01', NULL, '2023-10-12 15:40:00', N'Thanh toán công nợ',0, 700000),
-('KH01', NULL, '2023-10-20 08:50:00', N'Thay lốp xe',3000000, 0),
-('KH01', NULL, '2023-10-26 17:30:00', N'Thanh toán cuối kỳ',0, 1000000);
-GO
-
-USE QuanLyGaraOToTuDaiThoiTiet;
-GO
-
--- =========================
--- DỮ LIỆU LỊCH SỬ CÔNG NỢ KH02
--- =========================
-INSERT INTO LICH_SU_CONG_NO
-    (maKhachHang, maHoaDon, ngayGiaoDich, noiDung, ghiNo, ghiCo)
-VALUES
-('KH02', NULL, '2023-09-02 08:25:00', N'Sửa chữa động cơ xe', 3500000, 0),
-('KH02', NULL, '2023-09-04 11:15:00', N'Thanh toán một phần công nợ', 0, 1500000),
-('KH02', NULL, '2023-09-08 14:30:00', N'Thay bình ắc quy', 1800000, 0),
-('KH02', NULL, '2023-09-12 09:40:00', N'Thanh toán công nợ', 0, 800000),
-('KH02', NULL, '2023-09-18 16:20:00', N'Sửa chữa hệ thống phanh', 2400000, 0),
-('KH02', NULL, '2023-09-22 10:10:00', N'Thanh toán một phần', 0, 1000000),
-('KH02', NULL, '2023-10-03 13:35:00', N'Bảo dưỡng định kỳ', 1500000, 0),
-('KH02', NULL, '2023-10-11 15:50:00', N'Thanh toán công nợ', 0, 1200000),
-('KH02', NULL, '2023-10-19 08:45:00', N'Thay lốp xe', 2800000, 0),
-('KH02', NULL, '2023-10-27 17:15:00', N'Thanh toán cuối kỳ', 0, 1000000);
-GO
-
-
--- =========================
--- DỮ LIỆU LỊCH SỬ CÔNG NỢ KH03
--- =========================
-INSERT INTO LICH_SU_CONG_NO
-    (maKhachHang, maHoaDon, ngayGiaoDich, noiDung, ghiNo, ghiCo)
-VALUES
-('KH03', NULL, '2023-09-01 09:10:00', N'Thay dầu và lọc dầu', 900000, 0),
-('KH03', NULL, '2023-09-06 13:20:00', N'Thanh toán công nợ', 0, 400000),
-('KH03', NULL, '2023-09-09 10:45:00', N'Sửa chữa hệ thống điện', 2100000, 0),
-('KH03', NULL, '2023-09-14 15:30:00', N'Thanh toán một phần công nợ', 0, 700000),
-('KH03', NULL, '2023-09-19 08:50:00', N'Thay má phanh', 1600000, 0),
-('KH03', NULL, '2023-09-25 11:25:00', N'Thanh toán công nợ', 0, 600000),
-('KH03', NULL, '2023-10-04 14:05:00', N'Sửa chữa hệ thống làm mát', 2500000, 0),
-('KH03', NULL, '2023-10-13 09:35:00', N'Thanh toán một phần', 0, 1000000),
-('KH03', NULL, '2023-10-21 16:40:00', N'Thay lốp và cân bằng bánh xe', 3200000, 0),
-('KH03', NULL, '2023-10-28 10:55:00', N'Thanh toán cuối kỳ', 0, 1500000);
-GO
-INSERT INTO LICH_SU_CONG_NO
-    (maKhachHang, maHoaDon, ngayGiaoDich, noiDung, ghiNo, ghiCo)
-VALUES
--- Khách hàng KH01
-('KH04', NULL, '2023-09-01 08:15:00', N'Phát sinh công nợ sửa chữa xe',25000000, 0),
-('KH04', NULL, '2023-09-03 10:30:00', N'Thanh toán một phần công nợ',0, 10000000),
-('KH04', NULL, '2023-09-05 14:45:00', N'Thay dầu và bảo dưỡng xe',12000000, 0),
-('KH04', NULL, '2023-09-10 09:20:00', N'Thanh toán công nợ',0, 5000000),
-('KH04', NULL, '2023-09-15 16:10:00', N'Thay má phanh',18000000, 0),
-('KH04', NULL, '2023-09-20 11:05:00', N'Thanh toán một phần',0, 8000000),
-('KH04', NULL, '2023-10-02 13:25:00', N'Sửa chữa hệ thống điện',22000000, 0),
-('KH04', NULL, '2023-10-12 15:40:00', N'Thanh toán công nợ',0, 7000000),
-('KH04', NULL, '2023-10-20 08:50:00', N'Thay lốp xe',30000000, 0),
-('KH04', NULL, '2023-10-26 17:30:00', N'Thanh toán cuối kỳ',0, 10000000);
-GO
-INSERT INTO LICH_SU_CONG_NO
-    (maKhachHang, maHoaDon, ngayGiaoDich, noiDung, ghiNo, ghiCo)
-VALUES
--- Khách hàng KH01
-('KH05', NULL, '2023-09-01 08:15:00', N'Phát sinh công nợ sửa chữa xe',250000, 0),
-('KH05', NULL, '2023-09-03 10:30:00', N'Thanh toán một phần công nợ',0, 100000),
-('KH05', NULL, '2023-09-05 14:45:00', N'Thay dầu và bảo dưỡng xe',120000, 0),
-('KH05', NULL, '2023-09-10 09:20:00', N'Thanh toán công nợ',0, 50000),
-('KH05', NULL, '2023-09-15 16:10:00', N'Thay má phanh',180000, 0),
-('KH05', NULL, '2023-09-20 11:05:00', N'Thanh toán một phần',0, 80000),
-('KH05', NULL, '2023-10-02 13:25:00', N'Sửa chữa hệ thống điện',220000, 0),
-('KH05', NULL, '2023-10-12 15:40:00', N'Thanh toán công nợ',0, 70000),
-('KH05', NULL, '2023-10-20 08:50:00', N'Thay lốp xe',300000, 0),
-('KH05', NULL, '2023-10-26 17:30:00', N'Thanh toán cuối kỳ',0, 100000);
-GO
-insert into danhsachKHno values
-                             ('KH04','Phạm Minh Dung','0984444444',10000000000,5000000,N'Chưa vượt mức'),
-                             ('KH05','Đặng Quốc Hùng','0985555555',20000000000,70000000,N'Chưa vượt mức');
-GO
 -- ==========================================================
 -- PHẦN 3: VIEWS & PROCEDURES THỐNG KÊ DASHBOARD
 -- ==========================================================
 
 -- View Thống kê sửa chữa
-    IF OBJECT_ID('v_ThongKeSuaChua', 'V') IS NOT NULL DROP VIEW v_ThongKeSuaChua;
+IF OBJECT_ID('v_ThongKeSuaChua', 'V') IS NOT NULL DROP VIEW v_ThongKeSuaChua;
 GO
 CREATE VIEW v_ThongKeSuaChua AS
 SELECT
@@ -1112,4 +888,5 @@ GROUP BY Thang.Thang
 ORDER BY Thang.Thang;
 END;
 GO
+
 PRINT N'Khởi tạo CSDL thành công';

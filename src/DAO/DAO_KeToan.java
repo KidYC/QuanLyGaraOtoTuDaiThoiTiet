@@ -1,10 +1,12 @@
 package DAO;
+
 import DB.connectSQL;
 import Entity.*;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+
 public class DAO_KeToan {
 
     public List<PhieuSuaChuaDaHoanThanh> layDanhSachPhieuSuaChuaDaHoanThanh()
@@ -47,8 +49,8 @@ public class DAO_KeToan {
         LEFT JOIN (
             SELECT
                 maPhieuSuaChua,
-                SUM(soLuong * donGia) AS tongTienPhuTung
-            FROM CHI_TIET_PHIEU_SUA_CHUA
+                SUM(soLuongPhuTung * donGiaBan) AS tongTienPhuTung
+            FROM DANH_SACH_PHU_TUNG
             GROUP BY maPhieuSuaChua
         ) PT
             ON PSC.maPhieuSuaChua = PT.maPhieuSuaChua
@@ -68,9 +70,11 @@ public class DAO_KeToan {
                 PhieuSuaChua psc = new PhieuSuaChua();
                 psc.setMaPhieuSuaChua(rs.getString("maPhieuSuaChua"));
                 p.setMaPhieuSuaChua(psc);
+
                 Xe xe = new Xe();
                 xe.setBienSo(rs.getString("bienSo"));
                 p.setBienSo(xe);
+
                 p.setSoDienThoai(rs.getString("soDienThoai"));
                 p.setHoTenKTV(rs.getString("tenKyThuatVien"));
                 p.setTongTien(rs.getBigDecimal("tongTien"));
@@ -86,24 +90,23 @@ public class DAO_KeToan {
     public List<ChiTietHoaDon> laydulieuchitiethoadonvathanhtoan() {
         List<ChiTietHoaDon> ds = new ArrayList<>();
         String sql = """
-        
                 SELECT
-                                         HD.maHoaDon,
-                                         PSC.maPhieuSuaChua,
-                                         PSC.bienSo,
-                                         CTPSC.maPhuTung,
-                                         PT.tenPhuTung,
-                                         CTPSC.soLuong,
-                                         CTPSC.donGia,
-                                         CTPSC.soLuong * CTPSC.donGia AS thanhTien
-                                     FROM HOA_DON HD
-                                     INNER JOIN PHIEU_SUA_CHUA PSC
-                                         ON HD.maPhieuSuaChua = PSC.maPhieuSuaChua
-                                     LEFT JOIN CHI_TIET_PHIEU_SUA_CHUA CTPSC
-                                         ON PSC.maPhieuSuaChua = CTPSC.maPhieuSuaChua
-                                     LEFT JOIN PHU_TUNG PT
-                                         ON CTPSC.maPhuTung = PT.maPhuTung
-                                     ORDER BY HD.maHoaDon DESC
+                    HD.maHoaDon,
+                    PSC.maPhieuSuaChua,
+                    PSC.bienSo,
+                    DSPT.maPhuTung,
+                    PT.tenPhuTung,
+                    DSPT.soLuongPhuTung AS soLuong,
+                    DSPT.donGiaBan AS donGia,
+                    DSPT.soLuongPhuTung * DSPT.donGiaBan AS thanhTien
+                FROM HOA_DON HD
+                INNER JOIN PHIEU_SUA_CHUA PSC
+                    ON HD.maPhieuSuaChua = PSC.maPhieuSuaChua
+                LEFT JOIN DANH_SACH_PHU_TUNG DSPT
+                    ON PSC.maPhieuSuaChua = DSPT.maPhieuSuaChua
+                LEFT JOIN PHU_TUNG PT
+                    ON DSPT.maPhuTung = PT.maPhuTung
+                ORDER BY HD.maHoaDon DESC
         """;
 
         try (Connection con = DB.connectSQL.getConnection();
@@ -142,28 +145,29 @@ public class DAO_KeToan {
 
         return ds;
     }
+
     public ThongTinThanhToan laythongtinthanhtoan()
             throws SQLException {
 
         String sql = """
         SELECT
             COALESCE((
-                SELECT SUM(soLuong * donGia)
-                FROM CHI_TIET_PHIEU_SUA_CHUA
+                SELECT SUM(soLuongPhuTung * donGiaBan)
+                FROM DANH_SACH_PHU_TUNG
             ), 0) AS tongTienPhuTung,
 
             COALESCE((
-                SELECT SUM(thanhTien)
+                SELECT SUM(soLuong * donGia)
                 FROM CHI_TIET_DICH_VU
             ), 0) AS tongTienDichVu,
 
             COALESCE((
-                SELECT SUM(soLuong * donGia)
-                FROM CHI_TIET_PHIEU_SUA_CHUA
+                SELECT SUM(soLuongPhuTung * donGiaBan)
+                FROM DANH_SACH_PHU_TUNG
             ), 0)
             +
             COALESCE((
-                SELECT SUM(thanhTien)
+                SELECT SUM(soLuong * donGia)
                 FROM CHI_TIET_DICH_VU
             ), 0) AS tongCong
         """;
@@ -275,6 +279,7 @@ public class DAO_KeToan {
 
         return 0;
     }
+
     public boolean themHoaDon(HoaDon hoaDon) throws SQLException {
 
         String sql = """
@@ -321,9 +326,7 @@ public class DAO_KeToan {
             if (hoaDon.getMaNhanVien() != null) {
                 ps.setString(
                         5,
-                        hoaDon.getMaNhanVien()
-                                .getMaNhanVien()
-                                .getMaNhanVien()
+                        hoaDon.getMaNhanVien().getMaNhanVien()
                 );
             } else {
                 ps.setNull(5, Types.VARCHAR);
@@ -333,7 +336,6 @@ public class DAO_KeToan {
         }
     }
 
-
     public List<ChiTietHoaDon> layChiTietTheoPhieuSuaChua(String maPSC)
             throws SQLException {
 
@@ -342,9 +344,9 @@ public class DAO_KeToan {
         String sql = """
             SELECT
                 DV.tenDichVu AS noiDung,
-                1 AS soLuong,
+                CTDV.soLuong AS soLuong,
                 CTDV.donGia AS donGia,
-                CTDV.donGia AS thanhTien,
+                (CTDV.soLuong * CTDV.donGia) AS thanhTien,
                 1 AS loaiSapXep
             FROM CHI_TIET_DICH_VU CTDV
             JOIN DICH_VU DV
@@ -355,14 +357,14 @@ public class DAO_KeToan {
 
             SELECT
                 PT.tenPhuTung AS noiDung,
-                CTPSC.soLuong AS soLuong,
-                CTPSC.donGia AS donGia,
-                CTPSC.soLuong * CTPSC.donGia AS thanhTien,
+                DSPT.soLuongPhuTung AS soLuong,
+                DSPT.donGiaBan AS donGia,
+                (DSPT.soLuongPhuTung * DSPT.donGiaBan) AS thanhTien,
                 2 AS loaiSapXep
-            FROM CHI_TIET_PHIEU_SUA_CHUA CTPSC
+            FROM DANH_SACH_PHU_TUNG DSPT
             JOIN PHU_TUNG PT
-                ON CTPSC.maPhuTung = PT.maPhuTung
-            WHERE CTPSC.maPhieuSuaChua = ?
+                ON DSPT.maPhuTung = PT.maPhuTung
+            WHERE DSPT.maPhieuSuaChua = ?
 
             ORDER BY loaiSapXep, noiDung
             """;
@@ -417,8 +419,10 @@ public class DAO_KeToan {
         FROM HOA_DON HD
         INNER JOIN PHIEU_SUA_CHUA PSC
             ON HD.maPhieuSuaChua = PSC.maPhieuSuaChua
+        LEFT JOIN XE X
+            ON PSC.bienSo = X.bienSo
         LEFT JOIN KHACH_HANG KH
-            ON KH.bienSo = PSC.bienSo
+            ON X.maKhachHang = KH.maKhachHang
         LEFT JOIN PHUONG_THUC_THANH_TOAN PT
             ON HD.maPhuongThuc = PT.maPhuongThuc
         WHERE HD.maHoaDon = ?
@@ -458,6 +462,7 @@ public class DAO_KeToan {
         }
         return null;
     }
+
     public List<ChiTietHoaDon> layChiTietTheoMaHoaDon(String maHoaDon)
             throws SQLException {
 
@@ -472,7 +477,7 @@ public class DAO_KeToan {
             DV.tenDichVu AS tenNoiDung,
             CTDV.soLuong,
             CTDV.donGia,
-            CTDV.thanhTien,
+            (CTDV.soLuong * CTDV.donGia) AS thanhTien,
             1 AS loaiSapXep
         FROM HOA_DON HD
         INNER JOIN PHIEU_SUA_CHUA PSC
@@ -489,19 +494,19 @@ public class DAO_KeToan {
             HD.maHoaDon,
             PSC.maPhieuSuaChua,
             PSC.bienSo,
-            CTPSC.maPhuTung AS maNoiDung,
+            DSPT.maPhuTung AS maNoiDung,
             PT.tenPhuTung AS tenNoiDung,
-            CTPSC.soLuong,
-            CTPSC.donGia,
-            CTPSC.soLuong * CTPSC.donGia AS thanhTien,
+            DSPT.soLuongPhuTung AS soLuong,
+            DSPT.donGiaBan AS donGia,
+            (DSPT.soLuongPhuTung * DSPT.donGiaBan) AS thanhTien,
             2 AS loaiSapXep
         FROM HOA_DON HD
         INNER JOIN PHIEU_SUA_CHUA PSC
             ON HD.maPhieuSuaChua = PSC.maPhieuSuaChua
-        INNER JOIN CHI_TIET_PHIEU_SUA_CHUA CTPSC
-            ON PSC.maPhieuSuaChua = CTPSC.maPhieuSuaChua
+        INNER JOIN DANH_SACH_PHU_TUNG DSPT
+            ON PSC.maPhieuSuaChua = DSPT.maPhieuSuaChua
         INNER JOIN PHU_TUNG PT
-            ON CTPSC.maPhuTung = PT.maPhuTung
+            ON DSPT.maPhuTung = PT.maPhuTung
         WHERE HD.maHoaDon = ?
 
         ORDER BY loaiSapXep, tenNoiDung
@@ -552,6 +557,7 @@ public class DAO_KeToan {
 
         return ds;
     }
+
     public ThongTinThanhToan layThongTinThanhToanTheoHoaDon(
             String maHoaDon
     ) throws SQLException {
@@ -559,13 +565,13 @@ public class DAO_KeToan {
         String sql = """
         SELECT
             COALESCE((
-                SELECT SUM(CTPSC.soLuong * CTPSC.donGia)
-                FROM CHI_TIET_PHIEU_SUA_CHUA CTPSC
-                WHERE CTPSC.maPhieuSuaChua = HD.maPhieuSuaChua
+                SELECT SUM(DSPT.soLuongPhuTung * DSPT.donGiaBan)
+                FROM DANH_SACH_PHU_TUNG DSPT
+                WHERE DSPT.maPhieuSuaChua = HD.maPhieuSuaChua
             ), 0) AS tongTienPhuTung,
 
             COALESCE((
-                SELECT SUM(CTDV.thanhTien)
+                SELECT SUM(CTDV.soLuong * CTDV.donGia)
                 FROM CHI_TIET_DICH_VU CTDV
                 WHERE CTDV.maPhieuSuaChua = HD.maPhieuSuaChua
             ), 0) AS tongTienDichVu

@@ -14,9 +14,10 @@ public class PhieuKiemKe_DAO {
     public List<PhieuKiemKe> getAllPhieuKiemKe() throws SQLException {
         List<PhieuKiemKe> ds = new ArrayList<>();
         String sql = "SELECT kk.maPhieuKiemKe, kk.ngayKiemKe, kk.trangThai, "
-                + "tk.maNhanVien, tk.hoTen, tk.soDienThoai "
+                + "tk.maNhanVien, nv.hoTen, nv.soDienThoai "
                 + "FROM PHIEU_KIEM_KE kk "
                 + "LEFT JOIN THU_KHO tk ON kk.maNhanVien = tk.maNhanVien "
+                + "LEFT JOIN NHAN_VIEN nv ON tk.maNhanVien = nv.maNhanVien "
                 + "ORDER BY kk.ngayKiemKe DESC";
         try (Connection conn = connectSQL.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -35,9 +36,10 @@ public class PhieuKiemKe_DAO {
 
     public PhieuKiemKe timPhieuKiemKeTheoMa(String maPhieuKiemKe) throws SQLException {
         String sql = "SELECT kk.maPhieuKiemKe, kk.ngayKiemKe, kk.trangThai, "
-                + "tk.maNhanVien, tk.hoTen, tk.soDienThoai "
+                + "tk.maNhanVien, nv.hoTen, nv.soDienThoai "
                 + "FROM PHIEU_KIEM_KE kk "
                 + "LEFT JOIN THU_KHO tk ON kk.maNhanVien = tk.maNhanVien "
+                + "LEFT JOIN NHAN_VIEN nv ON tk.maNhanVien = nv.maNhanVien "
                 + "WHERE kk.maPhieuKiemKe = ?";
         try (Connection conn = connectSQL.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

@@ -850,7 +850,11 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         try {
             String tongTienText = txttongcong.getText()
                     .trim()
-                    .replace(",", "");
+                    .replaceAll("[^0-9]", "");
+
+            if (tongTienText.isEmpty()) {
+                throw new NumberFormatException();
+            }
 
             soTien = new BigDecimal(tongTienText);
 
