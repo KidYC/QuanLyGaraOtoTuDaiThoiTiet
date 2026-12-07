@@ -139,7 +139,7 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
         TIEP_NHAN("TIẾP NHẬN & KHÁCH HÀNG"),
         KHO("KHO PHỤ TÙNG"),
         SUA_CHUA("SỬA CHỮA & BẢO HÀNH"),
-        THANH_TOAN("THANH TOÁN & CA THU NGÂN"),
+        THANH_TOAN("THANH TOÁN & CA LÀM VIỆC KT"),
         THONG_KE("THỐNG KÊ BÁO CÁO"),
         HE_THONG("HỆ THỐNG");
 
@@ -179,7 +179,6 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
         CA_THU_NGAN("Quản lý ca", NhomChucNang.THANH_TOAN, "Mở ca, đóng ca và đối soát doanh thu", VaiTro.KE_TOAN),
         DANH_SACH_PHIEU_HOAN_THANH("Phiếu chờ thanh toán", NhomChucNang.THANH_TOAN, "Tra cứu các phiếu sửa chữa đã hoàn thành", VaiTro.KE_TOAN),
         HOA_DON_THANH_TOAN("Hóa đơn & Thanh toán", NhomChucNang.THANH_TOAN, "Lập hóa đơn và thu tiền", VaiTro.KE_TOAN),
-        CONG_NO("Quản lý công nợ", NhomChucNang.THANH_TOAN, "Theo dõi công nợ khách thân thiết", VaiTro.KE_TOAN),
 
 
         THONG_KE_DOANH_THU("Doanh thu", NhomChucNang.THONG_KE, "Thống kê doanh thu theo kỳ", VaiTro.KE_TOAN),
