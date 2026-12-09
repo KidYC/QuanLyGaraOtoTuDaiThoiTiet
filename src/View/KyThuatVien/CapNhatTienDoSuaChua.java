@@ -207,6 +207,7 @@ public class CapNhatTienDoSuaChua extends JFrame implements ActionListener, List
                 "Tạm dừng sửa chữa",
                 "Hoàn thành"
         });
+        cmbTrangThai.addActionListener(this);
 
         cmbTienDo = new JComboBox<>(new String[]{
                 "0%", "20%", "40%", "60%", "80%", "100%"
@@ -297,10 +298,21 @@ public class CapNhatTienDoSuaChua extends JFrame implements ActionListener, List
             dispose();
         } else if (e.getSource() == btnTim) {
             timKiemLenh();
+        } else if (e.getSource() == cmbTrangThai) {
+            if (cmbTrangThai.getSelectedItem() != null
+                    && cmbTrangThai.getSelectedItem().toString().equals("Hoàn thành")) {
+                cmbTienDo.setSelectedItem("100%");
+                prgBar.setValue(100);
+            }
         } else if (e.getSource() == cmbTienDo) {
             if (cmbTienDo.getSelectedItem() != null) {
                 String val = cmbTienDo.getSelectedItem().toString().replace("%", "");
-                prgBar.setValue(Integer.parseInt(val));
+                int percent = Integer.parseInt(val);
+                prgBar.setValue(percent);
+                if (percent == 100 && cmbTrangThai.getSelectedItem() != null
+                        && !cmbTrangThai.getSelectedItem().toString().equals("Hoàn thành")) {
+                    cmbTrangThai.setSelectedItem("Hoàn thành");
+                }
             }
         } else if (e.getSource() == btnLuuTienDo) {
             luuTienDo();

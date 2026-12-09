@@ -2,7 +2,6 @@ package View.LeTan;
 
 import DAO.KhachHang_DAO;
 import Entity.KhachHang;
-import View.HeThong.TrangChuHeThong;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -19,6 +18,9 @@ import java.util.regex.Pattern;
 
 public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, MouseListener {
 
+    private static final String REGEX_SDT = "^0(3|5|7|8|9)\\d{8}$";
+    private static final String REGEX_EMAIL = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
+
     private DefaultTableModel tableModel;
     private JTable table;
     private TableRowSorter<DefaultTableModel> rowSorter;
@@ -33,8 +35,15 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
 
     private final KhachHang_DAO khachHangDAO = new KhachHang_DAO();
     private JButton btnXemChiTietXe;
+    private final String maNhanVien;
 
     public ManHinhQuanLyKhachHang() {
+        this(null);
+    }
+
+    public ManHinhQuanLyKhachHang(String maNhanVien) {
+        this.maNhanVien = maNhanVien;
+
         setTitle("QUẢN LÝ KHÁCH HÀNG");
         setSize(950, 650);
         setLocationRelativeTo(null);
@@ -50,7 +59,6 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
         setLayout(new BorderLayout(10, 10));
         getContentPane().setBackground(new Color(245, 245, 245));
 
-        // pNorth - Tiêu đề
         JLabel lblTitle = new JLabel("QUẢN LÝ THÔNG TIN KHÁCH HÀNG");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 22));
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
@@ -58,7 +66,6 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
         lblTitle.setBorder(new EmptyBorder(15, 0, 10, 0));
         add(lblTitle, BorderLayout.NORTH);
 
-        // pCenter - Bảng danh sách
         JPanel pCenter = new JPanel(new BorderLayout());
         pCenter.setBackground(new Color(245, 245, 245));
         pCenter.setBorder(new EmptyBorder(0, 20, 0, 20));
@@ -92,13 +99,11 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
         pCenter.add(scrollPane, BorderLayout.CENTER);
         add(pCenter, BorderLayout.CENTER);
 
-        // pSouth - Tìm kiếm & Các nút chức năng
         JPanel pSouth = new JPanel();
         pSouth.setLayout(new BoxLayout(pSouth, BoxLayout.Y_AXIS));
         pSouth.setBackground(new Color(245, 245, 245));
         pSouth.setBorder(new EmptyBorder(10, 20, 20, 20));
 
-        // Thanh tìm kiếm
         JPanel pTimKiem = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         pTimKiem.setBackground(new Color(245, 245, 245));
 
@@ -113,7 +118,6 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
         btnLamMoi = taoButton("Làm mới", new Color(149, 165, 166), 110, 32);
         pTimKiem.add(btnLamMoi);
 
-        // Thanh nút CRUD
         JPanel pChucNang = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         pChucNang.setBackground(new Color(245, 245, 245));
 
@@ -157,7 +161,6 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
         table.addMouseListener(this);
     }
 
-    // Đổ dữ liệu từ SQL Server vào JTable
     public void loadDataToTable() {
         tableModel.setRowCount(0);
         try {
@@ -176,6 +179,28 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
         }
     }
 
+    private boolean kiemTraHopLeKhachHang(Component parent, String hoTen, String sdt, String email) {
+        if (hoTen.isEmpty() || sdt.isEmpty()) {
+            JOptionPane.showMessageDialog(parent,
+                    "Vui lòng nhập đầy đủ Họ tên và Số điện thoại!",
+                    "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        if (!sdt.matches(REGEX_SDT)) {
+            JOptionPane.showMessageDialog(parent,
+                    "Số điện thoại không hợp lệ!\nPhải gồm 10 chữ số và bắt đầu bằng đầu số hợp lệ (VD: 0901234567).",
+                    "Lỗi định dạng SĐT", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        if (!email.isEmpty() && !email.matches(REGEX_EMAIL)) {
+            JOptionPane.showMessageDialog(parent,
+                    "Email không đúng định dạng (VD: ten@gmail.com)!",
+                    "Lỗi định dạng Email", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        return true;
+    }
+
     @Override
     public void actionPerformed(ActionEvent e) {
         Object source = e.getSource();
@@ -187,7 +212,7 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
             moDialogSua();
         } else if (source == btnXoaKH) {
             xuLyXoa();
-        } else if (source == btnXemChiTietXe){
+        } else if (source == btnXemChiTietXe) {
             xuLyXemChiTietXe();
         } else if (source == btnQuayLai) {
             this.dispose();
@@ -246,8 +271,7 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
             String diaChi = txtDiaChi.getText().trim();
             String email = txtEmail.getText().trim();
 
-            if (hoTen.isEmpty() || sdt.isEmpty()) {
-                JOptionPane.showMessageDialog(dlg, "Vui lòng nhập đầy đủ Họ tên và Số điện thoại!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+            if (!kiemTraHopLeKhachHang(dlg, hoTen, sdt, email)) {
                 return;
             }
 
@@ -322,8 +346,7 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
             String diaChi = txtDiaChi.getText().trim();
             String email = txtEmail.getText().trim();
 
-            if (hoTen.isEmpty() || sdt.isEmpty()) {
-                JOptionPane.showMessageDialog(dlg, "Vui lòng nhập đầy đủ Họ tên và Số điện thoại!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+            if (!kiemTraHopLeKhachHang(dlg, hoTen, sdt, email)) {
                 return;
             }
 
@@ -402,7 +425,7 @@ public class ManHinhQuanLyKhachHang extends JFrame implements ActionListener, Mo
     }
 
     private void moUIDanhSachXeKhachHang(String maKH, String hoTen, String sdt) {
-        DanhSachXeKhachHang UI = new DanhSachXeKhachHang(maKH, hoTen, sdt);
+        DanhSachXeKhachHang UI = new DanhSachXeKhachHang(maNhanVien, maKH, hoTen, sdt);
         UI.setVisible(true);
         this.dispose();
     }

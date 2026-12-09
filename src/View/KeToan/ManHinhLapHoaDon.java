@@ -1,4 +1,3 @@
-
 package View.KeToan;
 
 import DAO.DAO_KeToan;
@@ -13,34 +12,27 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class ManHinhLapHoaDon extends JFrame {
 
-    // Màu giao diện kế toán
     private final Color mauNen = new Color(244, 246, 248);
     private final Color mauTieuDe = new Color(186, 230, 253);
     private final Color mauChu = new Color(17, 24, 39);
     private final Color mauNut = new Color(37, 99, 235);
 
-    // Thông tin hóa đơn
     private JTextField txtMaHoaDon;
     private JTextField txtNgayLap;
     private JTextField txtNhanVien;
-
-    private JComboBox<String> cboPhuongThuc;
+    private JTextField txtPhuongThuc;
     private JTextField txtPhieuSuaChua;
 
-    // Chi tiết hóa đơn
     private JTable tblChiTiet;
     private DefaultTableModel modelChiTiet;
 
     private JLabel lblTongTien;
 
-    // Danh sách Entity
     private HoaDon hoaDon;
     private List<ChiTietHoaDon> dsChiTiet;
-
 
     public ManHinhLapHoaDon() {
         dsChiTiet = new ArrayList<>();
@@ -67,6 +59,7 @@ public class ManHinhLapHoaDon extends JFrame {
 
         lamMoiForm();
     }
+
     public ManHinhLapHoaDon(String maPhieu) {
         this();
 
@@ -75,8 +68,6 @@ public class ManHinhLapHoaDon extends JFrame {
             loadChiTietTheoPhieu();
         }
     }
-
-    // ================= TIÊU ĐỀ =================
 
     private JPanel tieuDe() {
         JPanel pnl = new JPanel(new BorderLayout());
@@ -99,8 +90,6 @@ public class ManHinhLapHoaDon extends JFrame {
         return pnl;
     }
 
-    // ================= THÔNG TIN HÓA ĐƠN =================
-
     private JPanel formThongTin() {
         JPanel pnl = new JPanel(new GridBagLayout());
         pnl.setBackground(Color.WHITE);
@@ -115,10 +104,8 @@ public class ManHinhLapHoaDon extends JFrame {
         txtNgayLap = new JTextField();
         txtNhanVien = new JTextField();
 
-        cboPhuongThuc = new JComboBox<>(new String[]{
-                "Tiền mặt",
-                "Chuyển khoản",
-        });
+        txtPhuongThuc = new JTextField("Tiền mặt");
+        txtPhuongThuc.setEditable(false);
 
         txtPhieuSuaChua = new JTextField();
         txtPhieuSuaChua.setEditable(false);
@@ -127,21 +114,18 @@ public class ManHinhLapHoaDon extends JFrame {
         txtNgayLap.setEditable(false);
         txtNhanVien.setEditable(false);
 
-        // Dòng 1
         themTruong(pnl, gbc, 0, 0,
                 "Mã hóa đơn:", txtMaHoaDon);
 
         themTruong(pnl, gbc, 2, 0,
                 "Ngày lập:", txtNgayLap);
 
-        // Dòng 2
         themTruong(pnl, gbc, 0, 1,
                 "Nhân viên lập:", txtNhanVien);
 
         themTruong(pnl, gbc, 2, 1,
-                "Phương thức:", cboPhuongThuc);
+                "Phương thức:", txtPhuongThuc);
 
-        // Dòng 3
         themTruong(pnl, gbc, 0, 2,
                 "Phiếu sửa chữa:", txtPhieuSuaChua);
 
@@ -170,8 +154,6 @@ public class ManHinhLapHoaDon extends JFrame {
 
         pnl.add(component, gbc);
     }
-
-    // ================= CHI TIẾT HÓA ĐƠN =================
 
     private JPanel formChiTietVaThanhToan() {
         JPanel pnl = new JPanel(new BorderLayout(10, 10));
@@ -206,7 +188,6 @@ public class ManHinhLapHoaDon extends JFrame {
 
         pnl.add(scroll, BorderLayout.CENTER);
 
-        // Tổng tiền
         JPanel pnlTongTien = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT));
 
@@ -227,7 +208,6 @@ public class ManHinhLapHoaDon extends JFrame {
         pnlTongTien.add(lbl);
         pnlTongTien.add(lblTongTien);
 
-        // Nút chức năng
         JPanel pnlNutChucNang = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT));
 
@@ -255,8 +235,6 @@ public class ManHinhLapHoaDon extends JFrame {
         pnlNutChucNang.add(btnLamMoi);
         pnlNutChucNang.add(btnDong);
 
-        // Khu vực dưới
-        // Khu vực dưới
         JPanel pnlDuoi = new JPanel(new BorderLayout());
 
         pnlDuoi.add(pnlTongTien, BorderLayout.NORTH);
@@ -265,8 +243,6 @@ public class ManHinhLapHoaDon extends JFrame {
         pnl.add(pnlDuoi, BorderLayout.SOUTH);
         return pnl;
     }
-
-    // ================= THÊM CHI TIẾT =================
 
     private void themChiTiet() {
 
@@ -315,11 +291,9 @@ public class ManHinhLapHoaDon extends JFrame {
 
             String maChiTiet = String.format("CTHD%02d", soChiTiet);
 
-            // Tính thành tiền
             BigDecimal thanhTien = donGia.multiply(
                     BigDecimal.valueOf(soLuong));
 
-            // Thêm vào bảng
             int stt = modelChiTiet.getRowCount() + 1;
 
             modelChiTiet.addRow(new Object[]{
@@ -331,7 +305,6 @@ public class ManHinhLapHoaDon extends JFrame {
                     dinhDangTien(thanhTien)
             });
 
-            // Tạo Entity chi tiết hóa đơn
             ChiTietHoaDon chiTiet = new ChiTietHoaDon(
                     maChiTiet,
                     txtMaHoaDon.getText(),
@@ -352,8 +325,6 @@ public class ManHinhLapHoaDon extends JFrame {
         }
     }
 
-    // ================= XÓA CHI TIẾT =================
-
     private void xoaChiTiet() {
 
         int selectedRow = tblChiTiet.getSelectedRow();
@@ -369,7 +340,6 @@ public class ManHinhLapHoaDon extends JFrame {
         dsChiTiet.remove(selectedRow);
         modelChiTiet.removeRow(selectedRow);
 
-        // Cập nhật lại STT
         for (int i = 0; i < modelChiTiet.getRowCount(); i++) {
             modelChiTiet.setValueAt(i + 1, i, 0);
         }
@@ -421,6 +391,7 @@ public class ManHinhLapHoaDon extends JFrame {
             );
         }
     }
+
     private void capNhatTongTien() {
         BigDecimal tongTien = BigDecimal.ZERO;
 
@@ -433,8 +404,6 @@ public class ManHinhLapHoaDon extends JFrame {
         lblTongTien.setText(dinhDangTien(tongTien) + " VNĐ");
     }
 
-
-    // ================= LẬP HÓA ĐƠN =================
     private void lapHoaDon() {
         if (txtPhieuSuaChua.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(
@@ -453,27 +422,6 @@ public class ManHinhLapHoaDon extends JFrame {
         }
 
         try {
-            String phuongThucDuocChon =
-                    cboPhuongThuc.getSelectedItem().toString();
-
-            String maPhuongThuc;
-
-            switch (phuongThucDuocChon) {
-                case "Tiền mặt":
-                    maPhuongThuc = "PT01";
-                    break;
-                case "Chuyển khoản":
-                    maPhuongThuc = "PT02";
-                    break;
-                default:
-                    JOptionPane.showMessageDialog(this,
-                            "Vui lòng chọn phương thức thanh toán!");
-                    return;
-            }
-
-            PhuongThucThanhToan pttt = new PhuongThucThanhToan();
-            pttt.setMaPhuongThuc(maPhuongThuc);
-
             String maPSC = txtPhieuSuaChua.getText().trim();
 
             PhieuSuaChua psc = new PhieuSuaChua();
@@ -490,7 +438,6 @@ public class ManHinhLapHoaDon extends JFrame {
             hoaDon = new HoaDon(
                     txtMaHoaDon.getText().trim(),
                     LocalDateTime.now(),
-                    pttt,
                     psc,
                     kt
             );
@@ -525,7 +472,6 @@ public class ManHinhLapHoaDon extends JFrame {
         }
     }
 
-
     private void lamMoiForm() {
         txtMaHoaDon.setText(taoMaHoaDon());
 
@@ -536,7 +482,7 @@ public class ManHinhLapHoaDon extends JFrame {
         );
 
         txtNhanVien.setText("KT01");
-        cboPhuongThuc.setSelectedIndex(0);
+        txtPhuongThuc.setText("Tiền mặt");
 
         txtPhieuSuaChua.setText("");
 
@@ -563,6 +509,7 @@ public class ManHinhLapHoaDon extends JFrame {
 
         return btn;
     }
+
     private String dinhDangTien(BigDecimal tien) {
 
         return String.format(
@@ -570,6 +517,7 @@ public class ManHinhLapHoaDon extends JFrame {
                 tien
         );
     }
+
     private String taoMaHoaDon() {
         DAO_KeToan dao = new DAO_KeToan();
 
@@ -589,8 +537,6 @@ public class ManHinhLapHoaDon extends JFrame {
             return "";
         }
     }
-
-    // ================= CHẠY GIAO DIỆN =================
 
     public static void main(String[] args) {
 

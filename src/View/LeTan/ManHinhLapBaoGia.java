@@ -27,8 +27,6 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
     private JTable tblChiTietBaoGia;
     private DefaultTableModel modelBaoGia;
 
-    private JLabel lblTongTien;
-    private JTextField txtChietKhau;
     private JLabel lblThanhTien;
 
     private JButton btnQuayLai;
@@ -37,7 +35,6 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
     private JButton btnLuuBaoGia;
     private JButton btnChuyenXacNhan;
 
-    // Constructor nhận dữ liệu từ ManHinhDanhSachXeChoBaoGia
     public ManHinhLapBaoGia(String maPhieu, String bienSo, String tenKH) {
         setTitle("LẬP BÁO GIÁ SỬA CHỮA");
         setSize(950, 600);
@@ -47,12 +44,10 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
 
         buildUI();
 
-        // Gán dữ liệu từ màn hình danh sách truyền sang
         txtMaPhieu.setText(maPhieu != null ? maPhieu : "");
         txtBienSo.setText(bienSo != null ? bienSo : "");
         txtTenKH.setText(tenKH != null ? tenKH : "");
 
-        // Tải chi tiết dịch vụ/phụ tùng từ CSDL theo mã phiếu
         if (maPhieu != null && !maPhieu.isEmpty()) {
             loadDataFromDB(maPhieu);
         }
@@ -67,7 +62,6 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
         setLayout(new BorderLayout(10, 10));
         getContentPane().setBackground(new Color(245, 245, 245));
 
-        // pNorth
         lblTitle = new JLabel("LẬP BÁO GIÁ SỬA CHỮA");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 22));
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
@@ -75,7 +69,6 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
         lblTitle.setBorder(new EmptyBorder(15, 0, 10, 0));
         add(lblTitle, BorderLayout.NORTH);
 
-        // pCenter
         JPanel pCenter = new JPanel(new BorderLayout(10, 10));
         pCenter.setBackground(new Color(245, 245, 245));
         pCenter.setBorder(new EmptyBorder(0, 20, 0, 20));
@@ -114,7 +107,7 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
         modelBaoGia = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return column == 4; // Chỉ cho phép sửa số lượng
+                return column == 4;
             }
         };
 
@@ -134,8 +127,6 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
         JPanel pActionTable = new JPanel(new FlowLayout(FlowLayout.LEFT));
         pActionTable.setBackground(new Color(245, 245, 245));
 
-        // Khởi tạo 2 nút thao tác bảng (Sửa lỗi NullPointerException)
-
         btnXoaHangMuc = new JButton("- Xóa Đã Chọn");
         btnXoaHangMuc.setBackground(new Color(231, 76, 60));
         btnXoaHangMuc.setForeground(Color.WHITE);
@@ -146,23 +137,15 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
 
         pCenter.add(pTableContent, BorderLayout.CENTER);
 
-        JPanel pTongKet = new JPanel(new GridLayout(3, 2, 10, 10));
+        JPanel pTongKet = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 10));
         pTongKet.setBackground(new Color(245, 245, 245));
-        pTongKet.setBorder(new EmptyBorder(10, 300, 10, 0));
 
-        pTongKet.add(new JLabel("Tổng Tiền Trước Thuế:"));
-        lblTongTien = new JLabel("0 VNĐ");
-        lblTongTien.setFont(new Font("Arial", Font.BOLD, 14));
-        pTongKet.add(lblTongTien);
+        JLabel lblTextTong = new JLabel("TỔNG THANH TOÁN:");
+        lblTextTong.setFont(new Font("Arial", Font.BOLD, 15));
+        pTongKet.add(lblTextTong);
 
-        pTongKet.add(new JLabel("Chiết Khấu (%):"));
-        txtChietKhau = new JTextField("0");
-        txtChietKhau.setHorizontalAlignment(JTextField.RIGHT);
-        pTongKet.add(txtChietKhau);
-
-        pTongKet.add(new JLabel("TỔNG THANH TOÁN:"));
         lblThanhTien = new JLabel("0 VNĐ");
-        lblThanhTien.setFont(new Font("Arial", Font.BOLD, 16));
+        lblThanhTien.setFont(new Font("Arial", Font.BOLD, 18));
         lblThanhTien.setForeground(new Color(192, 57, 43));
         pTongKet.add(lblThanhTien);
 
@@ -170,7 +153,6 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
 
         add(pCenter, BorderLayout.CENTER);
 
-        // pSouth
         JPanel pSouth = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 12));
         pSouth.setBackground(new Color(245, 245, 245));
 
@@ -207,10 +189,9 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
         btnXoaHangMuc.addActionListener(this);
         btnLuuBaoGia.addActionListener(this);
         btnChuyenXacNhan.addActionListener(this);
-        txtChietKhau.addActionListener(e -> tinhTongTien());
 
         modelBaoGia.addTableModelListener(e -> {
-            if (e.getColumn() == 4) { // Khi sửa số lượng
+            if (e.getColumn() == 4) {
                 int row = e.getFirstRow();
                 try {
                     int soLuongMoi = Integer.parseInt(modelBaoGia.getValueAt(row, 4).toString());
@@ -262,6 +243,7 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
         }
         return false;
     }
+
     private void tinhTongTien() {
         double tongTien = 0;
         for (int i = 0; i < modelBaoGia.getRowCount(); i++) {
@@ -269,15 +251,7 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
             tongTien += thanhTien;
         }
 
-        double chietKhau = 0;
-        try {
-            chietKhau = Double.parseDouble(txtChietKhau.getText().trim());
-        } catch (NumberFormatException ignored) {}
-
-        double thanhTienCuoi = tongTien - (tongTien * (chietKhau / 100.0));
-
-        lblTongTien.setText(String.format("%,.0f VNĐ", tongTien));
-        lblThanhTien.setText(String.format("%,.0f VNĐ", thanhTienCuoi));
+        lblThanhTien.setText(String.format("%,.0f VNĐ", tongTien));
     }
 
     @Override
@@ -323,9 +297,9 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
                     JOptionPane.showMessageDialog(this, "Lỗi khi xóa hạng mục khỏi CSDL: " + ex.getMessage(), "Lỗi CSDL", JOptionPane.ERROR_MESSAGE);
                 }
             }
-            } else {
-                JOptionPane.showMessageDialog(this, "Vui lòng chọn một dòng để xóa!");
-            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn một dòng để xóa!");
+        }
     }
 
     private void xuLyLuuBaoGia() {
@@ -335,108 +309,58 @@ public class ManHinhLapBaoGia extends JFrame implements ActionListener {
                 "Thông báo", JOptionPane.INFORMATION_MESSAGE);
     }
 
-//    private void xuLyChuyenXacNhan() {
-//        if (modelBaoGia.getRowCount() == 0) {
-//            JOptionPane.showMessageDialog(this, "Báo giá đang trống. Vui lòng thêm hạng mục!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
-//            return;
-//        }
-//
-//        int opt = JOptionPane.showConfirmDialog(this,
-//                "Lưu Báo giá này vào CSDL và chuyển trạng thái phiếu sang 'Chờ xuất kho'?",
-//                "Xác nhận", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-//
-//        if (opt == JOptionPane.YES_OPTION) {
-//            List<ChiTietBaoGia_DTO> danhSachChiTiet = new ArrayList<>();
-//            for (int i = 0; i < modelBaoGia.getRowCount(); i++) {
-//                String loai = modelBaoGia.getValueAt(i, 1).toString();
-//                String maHangMuc = modelBaoGia.getValueAt(i, 2).toString();
-//                String tenHangMuc = modelBaoGia.getValueAt(i, 3).toString();
-//                int soLuong = Integer.parseInt(modelBaoGia.getValueAt(i, 4).toString());
-//                double donGia = Double.parseDouble(modelBaoGia.getValueAt(i, 5).toString());
-//
-//                danhSachChiTiet.add(new ChiTietBaoGia_DTO(loai, maHangMuc, tenHangMuc, soLuong, donGia));
-//            }
-//
-//            PhieuSuaChua_DAO dao = new PhieuSuaChua_DAO();
-//
-//
-//            boolean successBaoGia = dao.luuBaoGiaSuaChua(txtMaPhieu.getText().trim(), txtBienSo.getText().trim(), danhSachChiTiet);
-//
-//            if (successBaoGia) {
-//                boolean successTrangThai = dao.capNhatTrangThaiPhieu(txtMaPhieu.getText().trim(), "Chờ xuất kho");
-//
-//                if (successTrangThai) {
-//                    JOptionPane.showMessageDialog(this,
-//                            "Đã chuyển báo giá cho khách hàng xác nhận!\nTrạng thái phiếu: 'Chờ xuất kho'.",
-//                            "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-//                    this.dispose();
-//                    ManHinhDanhSachXeChoBaoGia formDanhSach = new ManHinhDanhSachXeChoBaoGia();
-//                    formDanhSach.setVisible(true);
-//                } else {
-//                    JOptionPane.showMessageDialog(this,
-//                            "Lưu báo giá thành công nhưng không thể cập nhật trạng thái!",
-//                            "Lỗi", JOptionPane.ERROR_MESSAGE);
-//                }
-//            } else {
-//                JOptionPane.showMessageDialog(this,
-//                        "Lưu báo giá thất bại. Vui lòng kiểm tra lại!",
-//                        "Lỗi CSDL", JOptionPane.ERROR_MESSAGE);
-//            }
-//        }
-//    }
-private void xuLyChuyenXacNhan() {
-    if (modelBaoGia.getRowCount() == 0) {
-        JOptionPane.showMessageDialog(this, "Báo giá đang trống. Vui lòng thêm hạng mục!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
-        return;
-    }
-
-    // Có phụ tùng -> chờ xuất kho; chỉ có dịch vụ -> vào sửa chữa luôn
-    boolean coPhuTung = coPhuTung();
-    String trangThaiMoi = coPhuTung ? "Chờ xuất kho" : "Đang sửa chữa";
-
-    int opt = JOptionPane.showConfirmDialog(this,
-            "Lưu Báo giá này vào CSDL và chuyển trạng thái phiếu sang '" + trangThaiMoi + "'?",
-            "Xác nhận", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-
-    if (opt == JOptionPane.YES_OPTION) {
-        List<ChiTietBaoGia_DTO> danhSachChiTiet = new ArrayList<>();
-        for (int i = 0; i < modelBaoGia.getRowCount(); i++) {
-            String loai = modelBaoGia.getValueAt(i, 1).toString();
-            String maHangMuc = modelBaoGia.getValueAt(i, 2).toString();
-            String tenHangMuc = modelBaoGia.getValueAt(i, 3).toString();
-            int soLuong = Integer.parseInt(modelBaoGia.getValueAt(i, 4).toString());
-            double donGia = Double.parseDouble(modelBaoGia.getValueAt(i, 5).toString());
-
-            danhSachChiTiet.add(new ChiTietBaoGia_DTO(loai, maHangMuc, tenHangMuc, soLuong, donGia));
+    private void xuLyChuyenXacNhan() {
+        if (modelBaoGia.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "Báo giá đang trống. Vui lòng thêm hạng mục!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+            return;
         }
 
-        PhieuSuaChua_DAO dao = new PhieuSuaChua_DAO();
-        String maPhieu = txtMaPhieu.getText().trim();
+        boolean coPhuTung = coPhuTung();
+        String trangThaiMoi = coPhuTung ? "Chờ xuất kho" : "Đang sửa chữa";
 
-        boolean successBaoGia = dao.luuBaoGiaSuaChua(maPhieu, txtBienSo.getText().trim(), danhSachChiTiet);
+        int opt = JOptionPane.showConfirmDialog(this,
+                "Lưu Báo giá này vào CSDL và chuyển trạng thái phiếu sang '" + trangThaiMoi + "'?",
+                "Xác nhận", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
 
-        if (successBaoGia) {
-            boolean successTrangThai = dao.capNhatTrangThaiPhieu(maPhieu, trangThaiMoi);
+        if (opt == JOptionPane.YES_OPTION) {
+            List<ChiTietBaoGia_DTO> danhSachChiTiet = new ArrayList<>();
+            for (int i = 0; i < modelBaoGia.getRowCount(); i++) {
+                String loai = modelBaoGia.getValueAt(i, 1).toString();
+                String maHangMuc = modelBaoGia.getValueAt(i, 2).toString();
+                String tenHangMuc = modelBaoGia.getValueAt(i, 3).toString();
+                int soLuong = Integer.parseInt(modelBaoGia.getValueAt(i, 4).toString());
+                double donGia = Double.parseDouble(modelBaoGia.getValueAt(i, 5).toString());
 
-            if (successTrangThai) {
-                String thongBao = coPhuTung
-                        ? "Đã chuyển báo giá cho khách hàng xác nhận!\nTrạng thái phiếu: 'Chờ xuất kho'."
-                        : "Báo giá không có phụ tùng.\nTrạng thái phiếu: 'Đang sửa chữa'.";
-                JOptionPane.showMessageDialog(this, thongBao, "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-                this.dispose();
-                new ManHinhDanhSachXeChoBaoGia().setVisible(true);
+                danhSachChiTiet.add(new ChiTietBaoGia_DTO(loai, maHangMuc, tenHangMuc, soLuong, donGia));
+            }
+
+            PhieuSuaChua_DAO dao = new PhieuSuaChua_DAO();
+            String maPhieu = txtMaPhieu.getText().trim();
+
+            boolean successBaoGia = dao.luuBaoGiaSuaChua(maPhieu, txtBienSo.getText().trim(), danhSachChiTiet);
+
+            if (successBaoGia) {
+                boolean successTrangThai = dao.capNhatTrangThaiPhieu(maPhieu, trangThaiMoi);
+
+                if (successTrangThai) {
+                    String thongBao = coPhuTung
+                            ? "Đã chuyển báo giá cho khách hàng xác nhận!\nTrạng thái phiếu: 'Chờ xuất kho'."
+                            : "Báo giá không có phụ tùng.\nTrạng thái phiếu: 'Đang sửa chữa'.";
+                    JOptionPane.showMessageDialog(this, thongBao, "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+                    this.dispose();
+                    new ManHinhDanhSachXeChoBaoGia().setVisible(true);
+                } else {
+                    JOptionPane.showMessageDialog(this,
+                            "Lưu báo giá thành công nhưng không thể cập nhật trạng thái!",
+                            "Lỗi", JOptionPane.ERROR_MESSAGE);
+                }
             } else {
                 JOptionPane.showMessageDialog(this,
-                        "Lưu báo giá thành công nhưng không thể cập nhật trạng thái!",
-                        "Lỗi", JOptionPane.ERROR_MESSAGE);
+                        "Lưu báo giá thất bại. Vui lòng kiểm tra lại!",
+                        "Lỗi CSDL", JOptionPane.ERROR_MESSAGE);
             }
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "Lưu báo giá thất bại. Vui lòng kiểm tra lại!",
-                    "Lỗi CSDL", JOptionPane.ERROR_MESSAGE);
         }
     }
-}
 
     private void xuLyQuayLai() {
         this.dispose();

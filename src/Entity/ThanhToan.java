@@ -1,4 +1,3 @@
-
 package Entity;
 
 import java.math.BigDecimal;
@@ -9,7 +8,6 @@ public class ThanhToan {
     private HoaDon maHoaDon;
     private LocalDateTime ngayThanhToan;
     private BigDecimal soTienThanhToan;
-    private PhuongThucThanhToan maPhuongThuc;
     private KeToan maNhanVien;
     private String trangThai;
     private String ghiChu;
@@ -20,13 +18,12 @@ public class ThanhToan {
     public ThanhToan(String maThanhToan, HoaDon maHoaDon,
                      LocalDateTime ngayThanhToan,
                      BigDecimal soTienThanhToan,
-                     PhuongThucThanhToan maPhuongThuc, KeToan maNhanVien,
+                     KeToan maNhanVien,
                      String trangThai, String ghiChu) {
         this.maThanhToan = maThanhToan;
         this.maHoaDon = maHoaDon;
         this.ngayThanhToan = ngayThanhToan;
         this.soTienThanhToan = soTienThanhToan;
-        this.maPhuongThuc = maPhuongThuc;
         this.maNhanVien = maNhanVien;
         this.trangThai = trangThai;
         this.ghiChu = ghiChu;
@@ -62,14 +59,6 @@ public class ThanhToan {
 
     public void setSoTienThanhToan(BigDecimal soTienThanhToan) {
         this.soTienThanhToan = soTienThanhToan;
-    }
-
-    public PhuongThucThanhToan getMaPhuongThuc() {
-        return maPhuongThuc;
-    }
-
-    public void setMaPhuongThuc(PhuongThucThanhToan maPhuongThuc) {
-        this.maPhuongThuc = maPhuongThuc;
     }
 
     public KeToan getMaNhanVien() {

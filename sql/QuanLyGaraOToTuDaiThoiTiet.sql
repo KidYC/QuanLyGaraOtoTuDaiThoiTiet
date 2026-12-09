@@ -107,12 +107,6 @@ CREATE TABLE TAI_KHOAN (
 );
 GO
 
--- 9. Bảng Phương Thức Thanh Toán
-CREATE TABLE PHUONG_THUC_THANH_TOAN (
-                                        maPhuongThuc VARCHAR(20) PRIMARY KEY,
-                                        tenPhuongThuc NVARCHAR(50) NOT NULL
-);
-GO
 
 -- 10. Bảng Danh Mục Dịch Vụ
 CREATE TABLE DICH_VU (
@@ -234,10 +228,8 @@ GO
 CREATE TABLE HOA_DON (
                          maHoaDon VARCHAR(20) PRIMARY KEY,
                          ngayLap DATETIME DEFAULT GETDATE(),
-                         maPhuongThuc VARCHAR(20),
                          maPhieuSuaChua VARCHAR(20),
                          maNhanVien VARCHAR(20),
-                         FOREIGN KEY (maPhuongThuc) REFERENCES PHUONG_THUC_THANH_TOAN(maPhuongThuc),
                          FOREIGN KEY (maPhieuSuaChua) REFERENCES PHIEU_SUA_CHUA(maPhieuSuaChua),
                          FOREIGN KEY (maNhanVien) REFERENCES KE_TOAN(maNhanVien)
 );
@@ -349,14 +341,11 @@ CREATE TABLE THANH_TOAN (
                             maHoaDon VARCHAR(20) NOT NULL,
                             ngayThanhToan DATETIME NOT NULL DEFAULT GETDATE(),
                             soTienThanhToan DECIMAL(18,2) NOT NULL,
-                            maPhuongThuc VARCHAR(20) NOT NULL,
                             maNhanVien VARCHAR(20) NOT NULL,
                             trangThai NVARCHAR(30) NOT NULL DEFAULT N'Đã thanh toán',
                             ghiChu NVARCHAR(500),
                             CONSTRAINT FK_THANH_TOAN_HOA_DON
                                 FOREIGN KEY (maHoaDon) REFERENCES HOA_DON(maHoaDon),
-                            CONSTRAINT FK_THANH_TOAN_PHUONG_THUC
-                                FOREIGN KEY (maPhuongThuc) REFERENCES PHUONG_THUC_THANH_TOAN(maPhuongThuc),
                             CONSTRAINT FK_THANH_TOAN_KE_TOAN
                                 FOREIGN KEY (maNhanVien) REFERENCES KE_TOAN(maNhanVien),
                             CONSTRAINT CK_THANH_TOAN_SO_TIEN
@@ -508,11 +497,6 @@ VALUES
     ('CA01', 'KT01', '2026-10-30 07:30:00', '2026-10-30 17:30:00', 2000000, 5450000, 0, N'Đã đóng', N'Ca làm việc mẫu của kế toán Nguyễn Văn Minh'),
     ('CA02', 'KT02', '2026-10-31 07:30:00', NULL, 1500000, NULL, NULL, N'Đang mở', N'Ca làm việc đang mở');
 
--- Phương Thức Thanh Toán
-INSERT INTO PHUONG_THUC_THANH_TOAN (maPhuongThuc, tenPhuongThuc) VALUES
-                                                                     ('PT01', N'Tiền mặt'),
-                                                                     ('PT02', N'Chuyển khoản'),
-                                                                     ('PT03', N'Thẻ tín dụng');
 
 -- Danh Mục Dịch Vụ
 INSERT INTO DICH_VU (maDichVu, tenDichVu, donGiaHienTai, moTa, thoiGianBaoHanh) VALUES
@@ -761,20 +745,20 @@ INSERT INTO CHI_TIET_PHIEU_SUA_CHUA (maPhieuSuaChua, maPhuTung, soLuong, donGia)
                                                                                      ('PSC02', 'PT02', 2, 500000),
                                                                                      ('PSC03', 'PT03', 1, 200000);
 
-INSERT INTO HOA_DON (maHoaDon, ngayLap, maPhuongThuc, maPhieuSuaChua, maNhanVien) VALUES
-                                                                                      ('HD01', '2026-02-15 11:45:00', 'PT01', 'PSC01', 'KT01'),
-                                                                                      ('HD02', '2026-03-20 12:00:00', 'PT02', 'PSC02', 'KT01'),
-                                                                                      ('HD03', '2026-05-15 14:00:00', 'PT01', 'PSC03', 'KT01'),
-                                                                                      ('HD04', '2026-08-20 15:00:00', 'PT02', 'PSC04', 'KT01');
+INSERT INTO HOA_DON (maHoaDon, ngayLap, maPhieuSuaChua, maNhanVien) VALUES
+                                                                                      ('HD01', '2026-02-15 11:45:00', 'PSC01', 'KT01'),
+                                                                                      ('HD02', '2026-03-20 12:00:00', 'PSC02', 'KT01'),
+                                                                                      ('HD03', '2026-05-15 14:00:00', 'PSC03', 'KT01'),
+                                                                                      ('HD04', '2026-08-20 15:00:00', 'PSC04', 'KT01');
 
 -- Thanh Toán
 INSERT INTO THANH_TOAN
-(maThanhToan, maHoaDon, ngayThanhToan, soTienThanhToan, maPhuongThuc, maNhanVien, trangThai, ghiChu)
+(maThanhToan, maHoaDon, ngayThanhToan, soTienThanhToan, maNhanVien, trangThai, ghiChu)
 VALUES
-    ('TT01', 'HD01', '2026-02-15 11:45:00', 1350000, 'PT01', 'KT01', N'Đã thanh toán', N'Thanh toán tiền mặt'),
-    ('TT02', 'HD02', '2026-03-20 12:00:00', 1500000, 'PT02', 'KT01', N'Đã thanh toán', N'Thanh toán chuyển khoản'),
-    ('TT03', 'HD03', '2026-05-15 14:00:00', 600000, 'PT01', 'KT01', N'Đã thanh toán', N'Thanh toán tiền mặt'),
-    ('TT04', 'HD04', '2026-08-20 15:00:00', 500000, 'PT02', 'KT01', N'Đã thanh toán', N'Thanh toán chuyển khoản');
+    ('TT01', 'HD01', '2026-02-15 11:45:00', 1350000, 'KT01', N'Đã thanh toán', N'Thanh toán tiền mặt'),
+    ('TT02', 'HD02', '2026-03-20 12:00:00', 1500000, 'KT01', N'Đã thanh toán', N'Thanh toán tiền mặt'),
+    ('TT03', 'HD03', '2026-05-15 14:00:00', 600000, 'KT01', N'Đã thanh toán', N'Thanh toán tiền mặt'),
+    ('TT04', 'HD04', '2026-08-20 15:00:00', 500000, 'KT01', N'Đã thanh toán', N'Thanh toán tiền mặt');
 
 INSERT INTO CHI_TIET_HOA_DON
 (maChiTietHD, maHD, maPhuTung, maDichVu, noiDung, soLuong, donGia)

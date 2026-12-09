@@ -194,15 +194,14 @@ public class DAO_KeToan {
     public boolean thanhToanHoaDon(
             String maHoaDon,
             BigDecimal soTien,
-            String maPhuongThuc,
             String maNhanVien
     ) throws SQLException {
 
         String sql = """
                 INSERT INTO THANH_TOAN
                     (maThanhToan, maHoaDon, soTienThanhToan,
-                     maPhuongThuc, maNhanVien, trangThai)
-                VALUES (?, ?, ?, ?, ?, N'Đã thanh toán')
+                     maNhanVien, trangThai, ghiChu)
+                VALUES (?, ?, ?, ?, N'Đã thanh toán', N'Thanh toán tiền mặt')
                 """;
 
         try (Connection conn = connectSQL.getConnection()) {
@@ -216,8 +215,7 @@ public class DAO_KeToan {
                     ps.setString(1, maThanhToan);
                     ps.setString(2, maHoaDon);
                     ps.setBigDecimal(3, soTien);
-                    ps.setString(4, maPhuongThuc);
-                    ps.setString(5, maNhanVien);
+                    ps.setString(4, maNhanVien);
 
                     ps.executeUpdate();
                 }
@@ -280,59 +278,150 @@ public class DAO_KeToan {
         return 0;
     }
 
+    private int laySoChiTietHoaDonLonNhat(Connection conn) throws SQLException {
+        String sql = """
+                SELECT ISNULL(
+                    MAX(TRY_CAST(SUBSTRING(maChiTietHD, 5, 20) AS INT)),
+                    0
+                )
+                FROM CHI_TIET_HOA_DON
+                WHERE maChiTietHD LIKE 'CTHD%'
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+        return 0;
+    }
+
     public boolean themHoaDon(HoaDon hoaDon) throws SQLException {
 
-        String sql = """
+        String sqlInsertHD = """
         INSERT INTO HOA_DON
-            (maHoaDon, ngayLap, maPhuongThuc,
-             maPhieuSuaChua, maNhanVien)
-        VALUES (?, ?, ?, ?, ?)
+            (maHoaDon, ngayLap, maPhieuSuaChua, maNhanVien)
+        VALUES (?, ?, ?, ?)
         """;
 
-        try (
-                Connection conn = connectSQL.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)
-        ) {
+        String sqlLayChiTietPSC = """
+        SELECT
+            CTDV.maDichVu AS maDichVu,
+            NULL AS maPhuTung,
+            DV.tenDichVu AS noiDung,
+            CTDV.soLuong AS soLuong,
+            CTDV.donGia AS donGia,
+            1 AS thuTu
+        FROM CHI_TIET_DICH_VU CTDV
+        INNER JOIN DICH_VU DV ON CTDV.maDichVu = DV.maDichVu
+        WHERE CTDV.maPhieuSuaChua = ?
 
-            ps.setString(1, hoaDon.getMaHoaDon());
+        UNION ALL
 
-            if (hoaDon.getNgayLap() != null) {
-                ps.setTimestamp(
-                        2,
-                        Timestamp.valueOf(hoaDon.getNgayLap())
-                );
-            } else {
-                ps.setNull(2, Types.TIMESTAMP);
+        SELECT
+            NULL AS maDichVu,
+            DSPT.maPhuTung AS maPhuTung,
+            PT.tenPhuTung AS noiDung,
+            DSPT.soLuongPhuTung AS soLuong,
+            DSPT.donGiaBan AS donGia,
+            2 AS thuTu
+        FROM DANH_SACH_PHU_TUNG DSPT
+        INNER JOIN PHU_TUNG PT ON DSPT.maPhuTung = PT.maPhuTung
+        WHERE DSPT.maPhieuSuaChua = ?
+
+        ORDER BY thuTu, noiDung
+        """;
+
+        String sqlInsertCTHD = """
+        INSERT INTO CHI_TIET_HOA_DON
+            (maChiTietHD, maHD, maDichVu, maPhuTung, noiDung, soLuong, donGia)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """;
+
+        try (Connection conn = connectSQL.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try {
+                String maPSC = hoaDon.getMaPhieuSuaChua() != null
+                        ? hoaDon.getMaPhieuSuaChua().getMaPhieuSuaChua()
+                        : null;
+
+                try (PreparedStatement ps = conn.prepareStatement(sqlInsertHD)) {
+                    ps.setString(1, hoaDon.getMaHoaDon());
+
+                    if (hoaDon.getNgayLap() != null) {
+                        ps.setTimestamp(2, Timestamp.valueOf(hoaDon.getNgayLap()));
+                    } else {
+                        ps.setNull(2, Types.TIMESTAMP);
+                    }
+
+                    if (maPSC != null) {
+                        ps.setString(3, maPSC);
+                    } else {
+                        ps.setNull(3, Types.VARCHAR);
+                    }
+
+                    if (hoaDon.getMaNhanVien() != null) {
+                        ps.setString(4, hoaDon.getMaNhanVien().getMaNhanVien());
+                    } else {
+                        ps.setNull(4, Types.VARCHAR);
+                    }
+
+                    if (ps.executeUpdate() <= 0) {
+                        conn.rollback();
+                        return false;
+                    }
+                }
+
+                if (maPSC != null) {
+                    int soThuTuCT = laySoChiTietHoaDonLonNhat(conn);
+
+                    try (PreparedStatement psSelect = conn.prepareStatement(sqlLayChiTietPSC);
+                         PreparedStatement psInsertCT = conn.prepareStatement(sqlInsertCTHD)) {
+
+                        psSelect.setString(1, maPSC);
+                        psSelect.setString(2, maPSC);
+
+                        try (ResultSet rs = psSelect.executeQuery()) {
+                            while (rs.next()) {
+                                soThuTuCT++;
+                                String maCTHD = String.format("CTHD%02d", soThuTuCT);
+
+                                psInsertCT.setString(1, maCTHD);
+                                psInsertCT.setString(2, hoaDon.getMaHoaDon());
+
+                                String maDV = rs.getString("maDichVu");
+                                if (maDV != null) {
+                                    psInsertCT.setString(3, maDV);
+                                } else {
+                                    psInsertCT.setNull(3, Types.VARCHAR);
+                                }
+
+                                String maPT = rs.getString("maPhuTung");
+                                if (maPT != null) {
+                                    psInsertCT.setString(4, maPT);
+                                } else {
+                                    psInsertCT.setNull(4, Types.VARCHAR);
+                                }
+
+                                psInsertCT.setString(5, rs.getString("noiDung"));
+                                psInsertCT.setInt(6, rs.getInt("soLuong"));
+                                psInsertCT.setBigDecimal(7, rs.getBigDecimal("donGia"));
+
+                                psInsertCT.addBatch();
+                            }
+                        }
+                        psInsertCT.executeBatch();
+                    }
+                }
+
+                conn.commit();
+                return true;
+
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
             }
-
-            if (hoaDon.getMaPhuongThuc() != null) {
-                ps.setString(
-                        3,
-                        hoaDon.getMaPhuongThuc().getMaPhuongThuc()
-                );
-            } else {
-                ps.setNull(3, Types.VARCHAR);
-            }
-
-            if (hoaDon.getMaPhieuSuaChua() != null) {
-                ps.setString(
-                        4,
-                        hoaDon.getMaPhieuSuaChua().getMaPhieuSuaChua()
-                );
-            } else {
-                ps.setNull(4, Types.VARCHAR);
-            }
-
-            if (hoaDon.getMaNhanVien() != null) {
-                ps.setString(
-                        5,
-                        hoaDon.getMaNhanVien().getMaNhanVien()
-                );
-            } else {
-                ps.setNull(5, Types.VARCHAR);
-            }
-
-            return ps.executeUpdate() > 0;
         }
     }
 
@@ -406,7 +495,7 @@ public class DAO_KeToan {
             KH.hoTen,
             PSC.bienSo,
             KH.soDienThoai,
-            PT.tenPhuongThuc,
+            N'Tiền mặt' AS tenPhuongThuc,
             CASE
                 WHEN EXISTS (
                     SELECT 1
@@ -423,8 +512,6 @@ public class DAO_KeToan {
             ON PSC.bienSo = X.bienSo
         LEFT JOIN KHACH_HANG KH
             ON X.maKhachHang = KH.maKhachHang
-        LEFT JOIN PHUONG_THUC_THANH_TOAN PT
-            ON HD.maPhuongThuc = PT.maPhuongThuc
         WHERE HD.maHoaDon = ?
         """;
 

@@ -26,11 +26,12 @@ import java.util.List;
 
 public class ManHinhThongKeKho extends JFrame implements ActionListener {
 
-    private static final String TON_KHO = "Tồn kho theo phụ tùng";
-    private static final String CANH_BAO = "Cảnh báo tồn kho";
-    private static final String THEO_KHO = "Tồn kho theo kho";
-    private static final String NHAP_KHO = "Nhập kho";
-    private static final String XUAT_KHO = "Xuất kho";
+    public static final String TON_KHO = "Tồn kho theo phụ tùng";
+    public static final String SAP_HET_HANG = "Sắp hết hàng";
+    public static final String HET_HANG = "Hết hàng";
+    public static final String THEO_KHO = "Tồn kho theo kho";
+    public static final String NHAP_KHO = "Nhập kho";
+    public static final String XUAT_KHO = "Xuất kho";
 
     private static final int MUC_TON_TOI_THIEU = 5;
 
@@ -61,6 +62,10 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
     private List<Object[]> dsketqua = new ArrayList<>();
 
     public ManHinhThongKeKho() {
+        this(TON_KHO);
+    }
+
+    public ManHinhThongKeKho(String loaiMacDinh) {
         setTitle("THỐNG KÊ KHO");
         setSize(1100, 680);
         setLocationRelativeTo(null);
@@ -68,6 +73,12 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
         buildUI();
+
+        if (loaiMacDinh != null && !loaiMacDinh.trim().isEmpty()) {
+            cbloai.setSelectedItem(loaiMacDinh);
+            capNhatOLoc();
+        }
+
         capNhatTongQuan();
         xuLyLoc();
     }
@@ -76,7 +87,6 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
         setLayout(new BorderLayout(10, 10));
         getContentPane().setBackground(new Color(245, 245, 245));
 
-        //pNorth
         lbltieude = new JLabel("THỐNG KÊ KHO");
         lbltieude.setFont(new Font("Arial", Font.BOLD, 22));
         lbltieude.setHorizontalAlignment(SwingConstants.CENTER);
@@ -84,7 +94,6 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
         lbltieude.setBorder(new EmptyBorder(15, 0, 10, 0));
         add(lbltieude, BorderLayout.NORTH);
 
-        //pCenter
         JPanel pCenter = new JPanel(new BorderLayout(0, 10));
         pCenter.setBackground(new Color(245, 245, 245));
         pCenter.setBorder(new EmptyBorder(0, 20, 0, 20));
@@ -112,7 +121,7 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
                 new EmptyBorder(10, 15, 10, 15)
         ));
 
-        cbloai = new JComboBox<>(new String[]{TON_KHO, CANH_BAO, THEO_KHO, NHAP_KHO, XUAT_KHO});
+        cbloai = new JComboBox<>(new String[]{TON_KHO, SAP_HET_HANG, HET_HANG, THEO_KHO, NHAP_KHO, XUAT_KHO});
 
         String[] dsthang = new String[13];
         dsthang[0] = "Cả năm";
@@ -164,7 +173,6 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
         tblthongke = new JTable(modelthongke);
         tblthongke.setRowHeight(25);
 
-
         tblthongke.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value,
@@ -189,7 +197,6 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
 
         add(pCenter, BorderLayout.CENTER);
 
-        //pSouth
         JPanel pSouth = new JPanel(new BorderLayout());
         pSouth.setBackground(new Color(245, 245, 245));
         pSouth.setBorder(new EmptyBorder(0, 20, 0, 5));
@@ -269,7 +276,20 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
         boolean theoThoiGian = loai.equals(NHAP_KHO) || loai.equals(XUAT_KHO);
         cbthang.setEnabled(theoThoiGian);
         txtnam.setEnabled(theoThoiGian);
-        cbtrangthai.setEnabled(loai.equals(TON_KHO) || loai.equals(CANH_BAO));
+
+        if (loai.equals(SAP_HET_HANG)) {
+            cbtrangthai.setSelectedItem("Sắp hết hàng");
+            cbtrangthai.setEnabled(false);
+        } else if (loai.equals(HET_HANG)) {
+            cbtrangthai.setSelectedItem("Hết hàng");
+            cbtrangthai.setEnabled(false);
+        } else {
+            cbtrangthai.setEnabled(loai.equals(TON_KHO));
+            if (loai.equals(TON_KHO)) {
+                cbtrangthai.setSelectedItem("Tất cả");
+            }
+        }
+
         txttim.setEnabled(!loai.equals(THEO_KHO));
     }
 
@@ -304,7 +324,7 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
     private void xuLyLoc() {
         String loai = cbloai.getSelectedItem().toString();
         try {
-            if (loai.equals(TON_KHO) || loai.equals(CANH_BAO)) {
+            if (loai.equals(TON_KHO) || loai.equals(SAP_HET_HANG) || loai.equals(HET_HANG)) {
                 dsketqua = thongKeDAO.thongKeTonKho();
             } else if (loai.equals(THEO_KHO)) {
                 dsketqua = thongKeDAO.thongKeTheoKho();
@@ -334,7 +354,7 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
             txtnam.requestFocus();
             return null;
         }
-        int thang = cbthang.getSelectedIndex();   // 0 = cả năm
+        int thang = cbthang.getSelectedIndex();
         LocalDate tungay = (thang == 0) ? LocalDate.of(nam, 1, 1) : LocalDate.of(nam, thang, 1);
         LocalDate denngay = (thang == 0) ? tungay.plusYears(1) : tungay.plusMonths(1);
         return new Timestamp[]{
@@ -352,30 +372,29 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
         long tongsoluong = 0;
         double tongtien = 0;
 
-        if (loai.equals(CANH_BAO)) {
+        if (loai.equals(SAP_HET_HANG) || loai.equals(HET_HANG)) {
+            String mucCanLoc = loai.equals(SAP_HET_HANG) ? "Sắp hết hàng" : "Hết hàng";
             List<Object[]> dscanhbao = new ArrayList<>();
             for (Object[] p : dsketqua) {
-                if (!trangThaiTon((int) p[4]).equals("Bình thường")) {
+                if (trangThaiTon((int) p[4]).equals(mucCanLoc)) {
                     dscanhbao.add(p);
                 }
             }
             dscanhbao.sort((a, b) -> Integer.compare((int) a[4], (int) b[4]));
 
             modelthongke.setColumnIdentifiers(new String[]{"Mã Phụ Tùng", "Tên Phụ Tùng", "Đơn Vị", "Kho",
-                    "SL Tồn", "Mức Tồn Tối Thiểu", "Cần Nhập Thêm", "Mức Cảnh Báo"});
-            int sohethang = 0;
+                    "SL Tồn", "Mức Tồn Tối Thiểu", "Cần Nhập Thêm", "Trạng Thái"});
+            int tongCanNhap = 0;
             for (Object[] p : dscanhbao) {
                 if (!khopTuKhoa(p, tukhoa)) continue;
                 int ton = (int) p[4];
-                String tt = trangThaiTon(ton);
-                if (!trangthai.equals("Tất cả") && !tt.equals(trangthai)) continue;
+                int canNhap = MUC_TON_TOI_THIEU - ton;
                 modelthongke.addRow(new Object[]{p[0], p[1], p[2], p[3] == null ? "" : p[3],
-                        ton, MUC_TON_TOI_THIEU, MUC_TON_TOI_THIEU - ton, tt});
+                        ton, MUC_TON_TOI_THIEU, canNhap, mucCanLoc});
                 sodong++;
-                if (ton == 0) sohethang++;
+                tongCanNhap += canNhap;
             }
-            lbltongket.setText(sodong + " mặt hàng cần nhập thêm  |  Hết hàng: " + sohethang
-                    + "  |  Sắp hết hàng: " + (sodong - sohethang));
+            lbltongket.setText(mucCanLoc + ": " + sodong + " mặt hàng  |  Tổng số lượng cần nhập tối thiểu: " + tongCanNhap);
 
         } else if (loai.equals(TON_KHO)) {
             modelthongke.setColumnIdentifiers(new String[]{"Mã Phụ Tùng", "Tên Phụ Tùng", "Đơn Vị", "Kho",
@@ -441,7 +460,6 @@ public class ManHinhThongKeKho extends JFrame implements ActionListener {
         xuLyLoc();
     }
 
-    // Xuất bảng đang hiện ra file CSV (mở được bằng Excel)
     private void xuLyXuatFile() {
         if (modelthongke.getRowCount() == 0) {
             JOptionPane.showMessageDialog(this,

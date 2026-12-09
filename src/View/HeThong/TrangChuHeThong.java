@@ -138,8 +138,9 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
         CHUNG("TỔNG QUAN"),
         TIEP_NHAN("TIẾP NHẬN & KHÁCH HÀNG"),
         KHO("KHO PHỤ TÙNG"),
-        SUA_CHUA("SỬA CHỮA & BẢO HÀNH"),
-        THANH_TOAN("THANH TOÁN & CA LÀM VIỆC KT"),
+        SUA_CHUA("SỬA CHỮA "),
+        THANH_TOAN("THANH TOÁN"),
+        QUAN_LY_TAI_CHINH("QUẢN LÝ TÀI CHÍNH & KẾ TOÁN"),
         THONG_KE("THỐNG KÊ BÁO CÁO"),
         HE_THONG("HỆ THỐNG");
 
@@ -176,17 +177,17 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
         THUC_HIEN_SUA_CHUA("Thực hiện sửa chữa", NhomChucNang.SUA_CHUA, "Cập nhật tiến độ thi công", VaiTro.KY_THUAT),
         KIEM_TRA_CHAT_LUONG("Kiểm tra chất lượng", NhomChucNang.SUA_CHUA, "Kiểm tra xe sau khi sửa chữa", VaiTro.KY_THUAT),
 
-        CA_THU_NGAN("Quản lý ca", NhomChucNang.THANH_TOAN, "Mở ca, đóng ca và đối soát doanh thu", VaiTro.KE_TOAN),
-        DANH_SACH_PHIEU_HOAN_THANH("Phiếu chờ thanh toán", NhomChucNang.THANH_TOAN, "Tra cứu các phiếu sửa chữa đã hoàn thành", VaiTro.KE_TOAN),
-        HOA_DON_THANH_TOAN("Hóa đơn & Thanh toán", NhomChucNang.THANH_TOAN, "Lập hóa đơn và thu tiền", VaiTro.KE_TOAN),
+        DANH_SACH_PHIEU_HOAN_THANH("Lập hóa đơn", NhomChucNang.THANH_TOAN, "Tra cứu các phiếu sửa chữa đã hoàn thành", VaiTro.KE_TOAN),
 
+        CA_THU_NGAN("Quản lý ca", NhomChucNang.QUAN_LY_TAI_CHINH, "Mở ca, đóng ca và đối soát doanh thu", VaiTro.KE_TOAN),
+        THONG_KE_DOANH_THU("Doanh thu", NhomChucNang.QUAN_LY_TAI_CHINH, "Thống kê doanh thu theo kỳ", VaiTro.KE_TOAN),
 
-        THONG_KE_DOANH_THU("Doanh thu", NhomChucNang.THONG_KE, "Thống kê doanh thu theo kỳ", VaiTro.KE_TOAN),
         THONG_KE_SUA_CHUA("Sửa chữa", NhomChucNang.THONG_KE, "Thống kê xe và phiếu sửa chữa", VaiTro.KY_THUAT),
         THONG_KE_KHO("Kho", NhomChucNang.THONG_KE, "Tồn kho và nhập xuất theo thời gian", VaiTro.THU_KHO),
 
         QUAN_LY_NHAN_VIEN("Quản lý nhân viên", NhomChucNang.HE_THONG, "Quản lý hồ sơ nhân sự", VaiTro.ADMIN),
         QUAN_LY_DICH_VU("Quản lý dịch vụ", NhomChucNang.HE_THONG, "Quản lý dịch vụ hệ thống hỗ trợ", VaiTro.ADMIN);
+
         private final String ten;
         private final NhomChucNang nhom;
         private final String moTa;
@@ -431,9 +432,9 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
 
     static boolean moManHinhNghiepVu(ChucNang cn, String maNV) {
         switch (cn) {
-            case QUAN_LY_KHACH_HANG:          hienThi(new ManHinhQuanLyKhachHang()); return true;
-            case QUAN_LY_XE:                  hienThi(new DanhSachXeKhachHang("001", "Minh Lo", "0123456789")); return true;
-            case TIEP_NHAN_XE:                hienThi(new ManHinhLapPhieuTiepNhan()); return true;
+            case QUAN_LY_KHACH_HANG:          hienThi(new ManHinhQuanLyKhachHang(maNV)); return true;
+            case QUAN_LY_XE:                  hienThi(new QuanLyXe()); return true;
+            case TIEP_NHAN_XE:                hienThi(new ManHinhLapPhieuTiepNhan(maNV)); return true;
             case LAP_BAO_GIA:                 hienThi(new ManHinhDanhSachXeChoBaoGia()); return true;
             case BAN_GIAO_XE:                 hienThi(new ManHinhDanhSachXeDaHoanThanhSuaChua()); return true;
             case DANH_MUC_BAO_HANH:           hienThi(new ManHinhDanhSachBaoHanh()); return true;
@@ -450,7 +451,6 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
             case THUC_HIEN_SUA_CHUA:          hienThi(new CapNhatTienDoSuaChua()); return true;
             case KIEM_TRA_CHAT_LUONG:         hienThi(new KiemTraChatLuong()); return true;
 
-            case HOA_DON_THANH_TOAN:          hienThi(new ManHinhLapHoaDon()); return true;
             case DANH_SACH_PHIEU_HOAN_THANH:  hienThi(new ManHinhDanhSachPhieuSuaChuaDaHoanThanh()); return true;
             case CA_THU_NGAN:                 hienThi(new ManHinhQuanLyCa()); return true;
 
@@ -459,7 +459,7 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
             case THONG_KE_KHO:                hienThi(new ManHinhThongKeKho()); return true;
 
             case QUAN_LY_NHAN_VIEN:           hienThi(new QuanLyNhanVien()); return true;
-            case QUAN_LY_DICH_VU:           hienThi(new QuanLyDichVu()); return true;
+            case QUAN_LY_DICH_VU:             hienThi(new QuanLyDichVu()); return true;
 
             default:                          return false;
         }
@@ -867,22 +867,30 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
 
             TrangChu_DAO trangChuDAO = new TrangChu_DAO();
             Map<String, Object> kpiMap = new LinkedHashMap<>();
+            Map<String, Integer> tinhTrangXe = new LinkedHashMap<>();
             double[] doanhThu12Thang = new double[12];
             int namHienTai = Calendar.getInstance().get(Calendar.YEAR);
+            int soXeDangXuLy = 0;
+            int soPhuTungSapHet = 0;
 
             try {
                 kpiMap = trangChuDAO.laySoLieuKPI();
                 doanhThu12Thang = trangChuDAO.layDoanhThu12Thang(namHienTai);
+                tinhTrangXe = trangChuDAO.layTinhTrangXeTrongGara();
+                soXeDangXuLy = trangChuDAO.laySoXeDangXuLy();
+                soPhuTungSapHet = trangChuDAO.laySoPhuTungSapHet();
             } catch (SQLException ex) {
                 ex.printStackTrace();
             }
 
             DecimalFormat df = new DecimalFormat("#,###");
 
-            int soXeDangXuLy = kpiMap.get("SoXeDangXuLy") != null ? (int) kpiMap.get("SoXeDangXuLy") : 0;
-            int soHoaDonThang = kpiMap.get("SoHoaDonThangNay") != null ? (int) kpiMap.get("SoHoaDonThangNay") : 0;
+            int dangSua = tinhTrangXe.getOrDefault("Đang sửa", 0);
+            int choBaoGia = tinhTrangXe.getOrDefault("Chờ báo giá", 0);
+            int choPhuTung = tinhTrangXe.getOrDefault("Chờ phụ tùng", 0);
+            int hoanThanh = tinhTrangXe.getOrDefault("Hoàn thành", 0);
+
             double doanhThuThang = kpiMap.get("DoanhThuThangNay") != null ? (double) kpiMap.get("DoanhThuThangNay") : 0.0;
-            int soPhuTungSapHet = kpiMap.get("SoPhuTungSapHet") != null ? (int) kpiMap.get("SoPhuTungSapHet") : 0;
 
             add(taoTieuDeTrang("Xin chào, " + hoTen, null), BorderLayout.NORTH);
 
@@ -891,10 +899,8 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
 
             pnlHangThe.add(new TheThongKe("Xe đang xử lý", String.valueOf(soXeDangXuLy), new Color(245, 158, 11),
                     () -> moManHinhNghiepVu(ChucNang.CHAN_DOAN, null)));
-            pnlHangThe.add(new TheThongKe("Số HĐ tháng này", String.valueOf(soHoaDonThang), new Color(34, 197, 94),
-                    () -> moManHinhNghiepVu(ChucNang.HOA_DON_THANH_TOAN, null)));
             pnlHangThe.add(new TheThongKe("Phụ tùng sắp hết", String.valueOf(soPhuTungSapHet), new Color(220, 38, 38),
-                    () -> moManHinhNghiepVu(ChucNang.THONG_KE_KHO, null)));
+                    () -> hienThi(new ManHinhThongKeKho(ManHinhThongKeKho.SAP_HET_HANG))));
 
             if (xemDoanhThu) {
                 pnlHangThe.add(new TheThongKe("Doanh thu tháng này", df.format(doanhThuThang) + " đ", new Color(219, 234, 254),
@@ -911,7 +917,7 @@ public class TrangChuHeThong extends JFrame implements ActionListener, MouseList
 
             pnlHangBieuDo.add(new BieuDoTron("Tình trạng xe trong gara",
                     new String[]{"Đang sửa", "Chờ báo giá", "Chờ phụ tùng", "Hoàn thành"},
-                    new int[]{soXeDangXuLy, 3, 2, 5},
+                    new int[]{dangSua, choBaoGia, choPhuTung, hoanThanh},
                     new Color[]{new Color(186, 230, 253), new Color(245, 158, 11), new Color(220, 38, 38), new Color(34, 197, 94)}));
 
             pnlGiua = new JPanel(new BorderLayout(0, 18));
