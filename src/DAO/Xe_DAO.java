@@ -16,11 +16,12 @@ public class Xe_DAO {
         String sql = "SELECT x.bienSo, x.namSanXuat, " +
                 "d.maDongXe, d.tenDongXe, " +
                 "h.maHangXe, h.tenHangXe, h.xuatXu, " +
-                "k.maKhachHang " +
+                "k.maKhachHang, k.hoTen, k.soDienThoai " +
                 "FROM XE x " +
                 "LEFT JOIN DONG_XE d ON x.maDongXe = d.maDongXe " +
                 "LEFT JOIN HANG_XE h ON d.maHangXe = h.maHangXe " +
-                "LEFT JOIN KHACH_HANG k ON x.maKhachHang = k.maKhachHang";
+                "LEFT JOIN KHACH_HANG k ON x.maKhachHang = k.maKhachHang " +
+                "ORDER BY x.bienSo ASC";
 
         try (Connection conn = connectSQL.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -40,6 +41,8 @@ public class Xe_DAO {
 
                 KhachHang kh = new KhachHang();
                 kh.setMaKhachHang(rs.getString("maKhachHang"));
+                kh.setHoTen(rs.getString("hoTen"));
+                kh.setSoDienThoai(rs.getString("soDienThoai"));
 
                 ds.add(new Xe(
                         rs.getString("bienSo"),
@@ -47,6 +50,56 @@ public class Xe_DAO {
                         rs.getInt("namSanXuat"),
                         kh
                 ));
+            }
+        }
+        return ds;
+    }
+
+    public List<Xe> timKiemXe(String tuKhoa) throws SQLException {
+        List<Xe> ds = new ArrayList<>();
+        String sql = "SELECT x.bienSo, x.namSanXuat, " +
+                "d.maDongXe, d.tenDongXe, " +
+                "h.maHangXe, h.tenHangXe, h.xuatXu, " +
+                "k.maKhachHang, k.hoTen, k.soDienThoai " +
+                "FROM XE x " +
+                "LEFT JOIN DONG_XE d ON x.maDongXe = d.maDongXe " +
+                "LEFT JOIN HANG_XE h ON d.maHangXe = h.maHangXe " +
+                "LEFT JOIN KHACH_HANG k ON x.maKhachHang = k.maKhachHang " +
+                "WHERE x.bienSo LIKE ? OR k.hoTen LIKE ? OR k.soDienThoai LIKE ? OR h.tenHangXe LIKE ? OR d.tenDongXe LIKE ? " +
+                "ORDER BY x.bienSo ASC";
+
+        try (Connection conn = connectSQL.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String key = "%" + tuKhoa.trim() + "%";
+            for (int i = 1; i <= 5; i++) {
+                ps.setString(i, key);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    HangXe hx = new HangXe(
+                            rs.getString("maHangXe"),
+                            rs.getString("tenHangXe"),
+                            rs.getString("xuatXu")
+                    );
+
+                    DongXe dx = new DongXe(
+                            rs.getString("maDongXe"),
+                            rs.getString("tenDongXe"),
+                            hx
+                    );
+
+                    KhachHang kh = new KhachHang();
+                    kh.setMaKhachHang(rs.getString("maKhachHang"));
+                    kh.setHoTen(rs.getString("hoTen"));
+                    kh.setSoDienThoai(rs.getString("soDienThoai"));
+
+                    ds.add(new Xe(
+                            rs.getString("bienSo"),
+                            dx,
+                            rs.getInt("namSanXuat"),
+                            kh
+                    ));
+                }
             }
         }
         return ds;

@@ -18,9 +18,14 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
+import java.time.Year;
 import java.util.List;
 
 public class DanhSachXeKhachHang extends JFrame implements ActionListener {
+    private static final String REGEX_BIEN_SO = "^\\d{2}[A-Z]-(\\d{3}\\.\\d{2}|\\d{4,5})$";
+    private static final String REGEX_NAM_SX = "^(19[89]\\d|20\\d{2})$";
+
+    private final String maNhanVien;
     private final String maKH;
     private final String hoTen;
     private final String soDienThoai;
@@ -32,7 +37,8 @@ public class DanhSachXeKhachHang extends JFrame implements ActionListener {
     private TableRowSorter<DefaultTableModel> rowSorter;
     private DefaultTableModel tableModel;
 
-    public DanhSachXeKhachHang(String maKH, String hoTen, String soDienThoai) {
+    public DanhSachXeKhachHang(String maNhanVien, String maKH, String hoTen, String soDienThoai) {
+        this.maNhanVien = maNhanVien;
         this.maKH = maKH;
         this.hoTen = hoTen;
         this.soDienThoai = soDienThoai;
@@ -40,12 +46,12 @@ public class DanhSachXeKhachHang extends JFrame implements ActionListener {
         initUI();
     }
 
-    public DanhSachXeKhachHang(){
-        this.maKH = "";
-        this.hoTen = "";
-        this.soDienThoai = "";
+    public DanhSachXeKhachHang(String maKH, String hoTen, String soDienThoai) {
+        this(null, maKH, hoTen, soDienThoai);
+    }
 
-        initUI();
+    public DanhSachXeKhachHang() {
+        this(null, "", "", "");
     }
 
     private void initUI() {
@@ -89,7 +95,7 @@ public class DanhSachXeKhachHang extends JFrame implements ActionListener {
                 pInfoKH.add(lblSDT);
 
                 tableModel = new DefaultTableModel(
-                        new String[]{"Biển Số Xe", "Hãng Xe", "Dòng Xe", "Năm Sản Xuất"}, 0){
+                        new String[]{"Biển Số Xe", "Hãng Xe", "Dòng Xe", "Năm Sản Xuất"}, 0) {
                     public boolean isCellEditable(int row, int column) {
                         return false;
                     }
@@ -191,7 +197,6 @@ public class DanhSachXeKhachHang extends JFrame implements ActionListener {
         JComboBox<HangXe> cbHangXe = new JComboBox<>();
         JComboBox<DongXe> cbDongXe = new JComboBox<>();
 
-        // Nạp danh sách Hãng xe vào cbHangXe
         try {
             HangXe_DAO hangXeDao = new HangXe_DAO();
             List<HangXe> listHangXe = hangXeDao.getAllHangXe();
@@ -202,7 +207,6 @@ public class DanhSachXeKhachHang extends JFrame implements ActionListener {
             e.printStackTrace();
         }
 
-        // Sự kiện khi chọn Hãng xe -> tự động cập nhật danh sách Dòng xe trong cbDongXe
         cbHangXe.addActionListener(e -> {
             HangXe selectedHang = (HangXe) cbHangXe.getSelectedItem();
             cbDongXe.removeAllItems();
@@ -219,7 +223,6 @@ public class DanhSachXeKhachHang extends JFrame implements ActionListener {
             }
         });
 
-        // Trigger lặp đầu tiên để load Dòng xe của Hãng xe mặc định đầu tiên
         if (cbHangXe.getItemCount() > 0) {
             cbHangXe.setSelectedIndex(0);
         }
@@ -260,7 +263,7 @@ public class DanhSachXeKhachHang extends JFrame implements ActionListener {
         btnHuy.addActionListener(e -> dialog.dispose());
 
         btnLuu.addActionListener(e -> {
-            String bienSoStr = txtBienSo.getText().trim();
+            String bienSoStr = txtBienSo.getText().trim().toUpperCase();
             HangXe selectedHangXe = (HangXe) cbHangXe.getSelectedItem();
             DongXe selectedDongXe = (DongXe) cbDongXe.getSelectedItem();
             String namSXStr = txtNamSX.getText().trim();
@@ -271,13 +274,23 @@ public class DanhSachXeKhachHang extends JFrame implements ActionListener {
                 return;
             }
 
-            int namSanXuat = 0;
-            try {
-                namSanXuat = Integer.parseInt(namSXStr);
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(dialog, "Năm sản xuất phải là số nguyên hợp lệ (VD: 2022)!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+            if (!bienSoStr.matches(REGEX_BIEN_SO)) {
+                JOptionPane.showMessageDialog(dialog,
+                        "Biển số xe không hợp lệ!\nĐịnh dạng chuẩn: 2 số + 1 chữ cái in hoa + dấu gạch ngang + 3 số.2 số hoặc 4-5 số (VD: 51G-123.45 hoặc 51A-8888).",
+                        "Lỗi định dạng Biển số", JOptionPane.WARNING_MESSAGE);
+                txtBienSo.requestFocus();
                 return;
             }
+
+            int namHienTai = Year.now().getValue();
+            if (!namSXStr.matches(REGEX_NAM_SX) || Integer.parseInt(namSXStr) > namHienTai) {
+                JOptionPane.showMessageDialog(dialog,
+                        "Năm sản xuất phải là số gồm 4 chữ số từ 1980 đến " + namHienTai + " (VD: 2022)!",
+                        "Lỗi định dạng Năm sản xuất", JOptionPane.WARNING_MESSAGE);
+                txtNamSX.requestFocus();
+                return;
+            }
+            int namSanXuat = Integer.parseInt(namSXStr);
 
             KhachHang kh = new KhachHang();
             kh.setMaKhachHang(maKHStr);
@@ -314,17 +327,18 @@ public class DanhSachXeKhachHang extends JFrame implements ActionListener {
                 return;
             }
 
-            String bienSo = table.getValueAt(selectedRow, 0).toString();
-            String hangXe = table.getValueAt(selectedRow, 1).toString();
+            int modelRow = table.convertRowIndexToModel(selectedRow);
+            String bienSo = tableModel.getValueAt(modelRow, 0).toString();
+            String hangXe = tableModel.getValueAt(modelRow, 1).toString();
 
-            ManHinhLapPhieuTiepNhan formPhieu = new ManHinhLapPhieuTiepNhan(hoTen, soDienThoai, bienSo, hangXe);
+            ManHinhLapPhieuTiepNhan formPhieu = new ManHinhLapPhieuTiepNhan(maNhanVien, hoTen, soDienThoai, bienSo, hangXe);
             formPhieu.setVisible(true);
             this.dispose();
 
         } else if (source == btnThemXeMoi) {
             XuLyThemXeMoi();
         } else if (source == btnQuayLai) {
-            ManHinhQuanLyKhachHang UI = new ManHinhQuanLyKhachHang();
+            ManHinhQuanLyKhachHang UI = new ManHinhQuanLyKhachHang(maNhanVien);
             UI.setVisible(true);
             this.dispose();
         }

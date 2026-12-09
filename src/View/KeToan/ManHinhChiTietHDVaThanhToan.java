@@ -1,4 +1,3 @@
-
 package View.KeToan;
 
 import DAO.DAO_KeToan;
@@ -12,17 +11,17 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.print.Printable;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.awt.print.PrinterJob;
-import java.awt.print.PrinterException;
 
 public class ManHinhChiTietHDVaThanhToan extends JFrame
         implements ActionListener {
 
-    // Màu giao diện
     private static final Color MAU_NEN = new Color(244, 246, 248);
     private static final Color MAU_THE = Color.WHITE;
     private static final Color MAU_XANH = new Color(186, 230, 253);
@@ -31,7 +30,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
     private static final Color MAU_VIEN = new Color(226, 232, 240);
     private static final Color MAU_DO = new Color(254, 226, 226);
 
-    // Font giao diện
     private static final Font FONT_TIEU_DE =
             new Font("Segoe UI", Font.BOLD, 24);
     private static final Font FONT_MUC =
@@ -85,7 +83,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
     private List<Object[]> chiTietHoaDonDaThanhToanGanNhat =
             new ArrayList<>();
 
-
     public ManHinhChiTietHDVaThanhToan() {
         super("Chi tiết hóa đơn và thanh toán");
 
@@ -96,7 +93,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         setLayout(new BorderLayout(0, 0));
 
         getContentPane().setBackground(MAU_NEN);
-
 
         pNorth = new JPanel();
         pNorth.setLayout(new BoxLayout(pNorth, BoxLayout.Y_AXIS));
@@ -123,7 +119,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         pNorth.add(lblMoTa);
 
         add(pNorth, BorderLayout.NORTH);
-
 
         pCenter = new JPanel();
         pCenter.setLayout(new BoxLayout(pCenter, BoxLayout.Y_AXIS));
@@ -274,7 +269,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
 
         JPanel theBang = taoThe(pCenter2);
 
-
         tomtat = taoTieuDeMuc("TÓM TẮT & THANH TOÁN");
 
         pCenter3 = new JPanel(new GridLayout(5, 2, 18, 10));
@@ -318,7 +312,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
 
         JPanel theThanhToan = taoThe(pCenter3);
 
-
         pCenter4 = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT, 12, 0)
         );
@@ -330,8 +323,9 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
 
         thanhtoan = taoNutBoGoc("Thanh toán", MAU_XANH);
         inhoadon = taoNutBoGoc("In hóa đơn", new Color(187, 247, 208));
+        inhoadon.setVisible(false);
         huybo = taoNutBoGoc("Hủy bỏ", MAU_DO);
-        quaylai = taoNutBoGoc("Quay lại danh sách",new Color(226, 232, 240));
+        quaylai = taoNutBoGoc("Quay lại danh sách", new Color(226, 232, 240));
 
         thanhtoan.addActionListener(this);
         huybo.addActionListener(this);
@@ -342,7 +336,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         pCenter4.add(inhoadon);
         pCenter4.add(huybo);
         pCenter4.add(quaylai);
-
 
         pCenter.add(ttchung);
         pCenter.add(Box.createVerticalStrut(12));
@@ -376,6 +369,7 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         chinhMau();
         laydulieu();
     }
+
     public ManHinhChiTietHDVaThanhToan(String maHoaDon) {
         this();
 
@@ -383,6 +377,7 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
             loadThongTinTheoHoaDon(maHoaDon.trim());
         }
     }
+
     private JLabel taoTieuDeMuc(String text) {
         JLabel label = new JLabel(text);
         label.setFont(FONT_MUC);
@@ -390,18 +385,21 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
         return label;
     }
+
     private JLabel taoNhan(String text) {
         JLabel label = new JLabel(text);
         label.setFont(FONT_NHAN);
         label.setForeground(MAU_PHU);
         return label;
     }
+
     private JTextField taoTextField(String text) {
         JTextField field = new JTextField(text);
         field.setFont(FONT_NHAN);
         field.setForeground(MAU_CHU);
         field.setBackground(Color.WHITE);
-        field.setCaretColor(MAU_CHU);
+        field.setEditable(false);
+        field.setFocusable(false);
         field.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(MAU_VIEN),
                 BorderFactory.createEmptyBorder(7, 10, 7, 10)
@@ -409,6 +407,7 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         field.setPreferredSize(new Dimension(150, 38));
         return field;
     }
+
     private JPanel taoThe(JComponent noiDung) {
         JPanel the = new JPanel(new BorderLayout());
         the.setBackground(MAU_THE);
@@ -423,6 +422,7 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         the.add(noiDung, BorderLayout.CENTER);
         return the;
     }
+
     private JButton taoNutBoGoc(String text, Color mauNen) {
         JButton btn = new JButton(text) {
             @Override
@@ -461,6 +461,7 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         btn.setPreferredSize(new Dimension(165, 42));
         return btn;
     }
+
     private void chinhMau() {
         getContentPane().setBackground(MAU_NEN);
         pCenter.setBackground(MAU_NEN);
@@ -472,12 +473,10 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         table.getTableHeader().setBackground(MAU_XANH);
         table.getTableHeader().setForeground(MAU_CHU);
     }
-    private void inHoaDon() {
 
-        // Kiểm tra đã có hóa đơn được thanh toán hay chưa
+    private void inHoaDon() {
         if (maHoaDonThanhToanGanNhat == null
                 || thongTinHoaDonDaThanhToanGanNhat == null) {
-
             JOptionPane.showMessageDialog(
                     this,
                     "Chưa có hóa đơn nào được thanh toán!",
@@ -486,11 +485,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
             );
             return;
         }
-
-        // Lấy thông tin hóa đơn đã lưu
-        String maHDIn = maHoaDonThanhToanGanNhat;
-
-        String[] thongTin = thongTinHoaDonDaThanhToanGanNhat;
 
         if (chiTietHoaDonDaThanhToanGanNhat.isEmpty()) {
             JOptionPane.showMessageDialog(
@@ -502,18 +496,30 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
             return;
         }
 
-        PrinterJob printerJob = PrinterJob.getPrinterJob();
+        List<Object[]> dsDongIn = new ArrayList<>();
+        for (Object[] dong : chiTietHoaDonDaThanhToanGanNhat) {
+            dsDongIn.add(new Object[]{
+                    dong[4],
+                    dong[5],
+                    dong[6],
+                    dong[7],
+                    dong[8]
+            });
+        }
 
+        inHoaDonTuDuLieu(this, maHoaDonThanhToanGanNhat, thongTinHoaDonDaThanhToanGanNhat, dsDongIn);
+    }
+
+    public static void inHoaDonTuDuLieu(Component parent, String maHDIn, String[] thongTin, List<Object[]> dsDongIn) {
+        PrinterJob printerJob = PrinterJob.getPrinterJob();
         printerJob.setJobName("Hoá đơn " + maHDIn);
 
         printerJob.setPrintable((graphics, pageFormat, pageIndex) -> {
-
             if (pageIndex > 0) {
-                return java.awt.print.Printable.NO_SUCH_PAGE;
+                return Printable.NO_SUCH_PAGE;
             }
 
             Graphics2D g2 = (Graphics2D) graphics;
-
             g2.translate(
                     pageFormat.getImageableX(),
                     pageFormat.getImageableY()
@@ -521,54 +527,44 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
 
             double tiLe = Math.min(
                     pageFormat.getImageableWidth() / 550,
-                    pageFormat.getImageableHeight() / 750
+                    pageFormat.getImageableHeight() / 780
             );
-
             g2.scale(tiLe, tiLe);
 
             int y = 30;
-
             g2.setColor(Color.BLACK);
 
-            // Tiêu đề
-            g2.setFont(new Font("Arial", Font.BOLD, 22));
-            g2.drawString("HOÁ ĐƠN THANH TOÁN", 150, y);
+            g2.setFont(new Font("Arial", Font.BOLD, 16));
+            g2.drawString("GARA Ô TÔ TỨ ĐẠI THỜI TIẾT", 155, y);
+            y += 28;
 
-            y += 35;
+            g2.setFont(new Font("Arial", Font.BOLD, 20));
+            g2.drawString("HÓA ĐƠN THANH TOÁN", 160, y);
+            y += 32;
 
             g2.setFont(new Font("Arial", Font.PLAIN, 12));
-
-            // Thông tin hóa đơn
-            g2.drawString("Mã hoá đơn: " + maHDIn, 20, y);
+            g2.drawString("Mã hóa đơn: " + maHDIn, 20, y);
             y += 22;
-
             g2.drawString("Ngày lập: " + thongTin[0], 20, y);
             y += 22;
-
-            g2.drawString("Mã phiếu sữa chữa: " + thongTin[1], 20, y);
+            g2.drawString("Mã phiếu sửa chữa: " + thongTin[1], 20, y);
             y += 22;
-
             g2.drawString("Khách hàng: " + thongTin[2], 20, y);
             y += 22;
-
             g2.drawString("Biển số xe: " + thongTin[3], 20, y);
             y += 22;
-
             g2.drawString("Số điện thoại: " + thongTin[4], 20, y);
-            y += 35;
+            y += 32;
 
-            // Tiêu đề bảng
             g2.setFont(new Font("Arial", Font.BOLD, 10));
-
-            int[] x = {20, 55, 155, 330, 375, 445};
-
+            int[] x = {20, 55, 145, 330, 375, 445};
             String[] cot = {
                     "STT",
-                    "Ma hang",
-                    "Ten dich vu/phu tung",
+                    "Mã hàng",
+                    "Tên dịch vụ / phụ tùng",
                     "SL",
-                    "Don gia",
-                    "Thanh tien"
+                    "Đơn giá",
+                    "Thành tiền"
             };
 
             for (int i = 0; i < cot.length; i++) {
@@ -576,143 +572,66 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
             }
 
             y += 12;
-
             g2.drawLine(20, y, 530, y);
-
             y += 20;
 
-            // Chi tiết hóa đơn đã lưu
             g2.setFont(new Font("Arial", Font.PLAIN, 9));
-
             int stt = 1;
+            for (Object[] dong : dsDongIn) {
+                g2.drawString(String.valueOf(stt++), x[0], y);
+                g2.drawString(String.valueOf(dong[0]), x[1], y);
 
-            for (Object[] dong : chiTietHoaDonDaThanhToanGanNhat) {
-
-                g2.drawString(
-                        String.valueOf(stt++),
-                        x[0],
-                        y
-                );
-
-                g2.drawString(
-                        String.valueOf(dong[4]),
-                        x[1],
-                        y
-                );
-
-                String ten = String.valueOf(dong[5]);
-
-                if (ten.length() > 28) {
-                    ten = ten.substring(0, 28);
+                String ten = String.valueOf(dong[1]);
+                if (ten.length() > 30) {
+                    ten = ten.substring(0, 30);
                 }
-
                 g2.drawString(ten, x[2], y);
-
-                g2.drawString(
-                        String.valueOf(dong[6]),
-                        x[3],
-                        y
-                );
-
-                g2.drawString(
-                        String.valueOf(dong[7]),
-                        x[4],
-                        y
-                );
-
-                g2.drawString(
-                        String.valueOf(dong[8]),
-                        x[5],
-                        y
-                );
-
+                g2.drawString(String.valueOf(dong[2]), x[3], y);
+                g2.drawString(String.valueOf(dong[3]), x[4], y);
+                g2.drawString(String.valueOf(dong[4]), x[5], y);
                 y += 22;
             }
 
-            y += 20;
-
+            y += 15;
             g2.drawLine(20, y, 530, y);
-
             y += 25;
 
-            // Tổng tiền
             g2.setFont(new Font("Arial", Font.BOLD, 12));
-
-            g2.drawString(
-                    "Tổng tiền phụ tùng: " + thongTin[5] + " VNĐ",
-                    300,
-                    y
-            );
-
+            g2.drawString("Tổng tiền phụ tùng: " + thongTin[5] + " VNĐ", 290, y);
             y += 22;
-
-            g2.drawString(
-                    "Tong tiền dịch vụ: " + thongTin[6] + " VNĐ",
-                    300,
-                    y
-            );
-
+            g2.drawString("Tổng tiền dịch vụ: " + thongTin[6] + " VNĐ", 290, y);
             y += 25;
 
-            // Tổng cộng
             g2.setFont(new Font("Arial", Font.BOLD, 15));
+            g2.drawString("TỔNG CỘNG: " + thongTin[8] + " VNĐ", 290, y);
+            y += 28;
 
-            g2.drawString(
-                    "TỔNG CỘNG: " + thongTin[8] + " VNĐ",
-                    300,
-                    y
-            );
-
-            y += 30;
-
-            // Phương thức và trạng thái
             g2.setFont(new Font("Arial", Font.PLAIN, 11));
+            g2.drawString("Phương thức: " + thongTin[7], 290, y);
+            y += 20;
+            g2.drawString("Trạng thái: " + thongTin[9], 290, y);
+            y += 45;
 
-            g2.drawString(
-                    "Phương Thức: " + thongTin[7],
-                    300,
-                    y
-            );
+            g2.drawString("Cảm ơn quý khách đã sử dụng dịch vụ tại Gara Ô Tô Tứ Đại Thời Tiết!", 105, y);
 
-            y += 22;
-
-            g2.drawString(
-                    "Trạng thái: " + thongTin[9],
-                    300,
-                    y
-            );
-
-            y += 50;
-
-            g2.drawString(
-                    "Cảm ơn quý khách đã sử dụng dịch vụ !",
-                    150,
-                    y
-            );
-
-            return java.awt.print.Printable.PAGE_EXISTS;
+            return Printable.PAGE_EXISTS;
         });
 
-        // Hiển thị hộp thoại chọn máy in
         if (printerJob.printDialog()) {
-
             try {
-
                 printerJob.print();
-
             } catch (PrinterException e) {
-
                 JOptionPane.showMessageDialog(
-                        this,
+                        parent,
                         "Lỗi in hóa đơn: " + e.getMessage(),
                         "Lỗi in",
                         JOptionPane.ERROR_MESSAGE
                 );
-
                 e.printStackTrace();
             }
         }
     }
+
     private void loadThongTinTheoHoaDon(String maHoaDon) {
         DAO_KeToan dao = new DAO_KeToan();
         try {
@@ -793,12 +712,14 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
             e.printStackTrace();
         }
     }
+
     private String dinhDangTien(BigDecimal tien) {
         if (tien == null) {
             tien = BigDecimal.ZERO;
         }
         return String.format("%,.0f", tien);
     }
+
     public void laydulieu() {
         DAO_KeToan dao = new DAO_KeToan();
         try {
@@ -831,8 +752,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
     }
 
     private void xuLyThanhToan() {
-
-        // Lấy mã hóa đơn đang hiển thị trên giao diện
         String maHoaDon = txtmahd.getText().trim();
 
         if (maHoaDon.isEmpty()) {
@@ -859,7 +778,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
             soTien = new BigDecimal(tongTienText);
 
         } catch (NumberFormatException ex) {
-
             JOptionPane.showMessageDialog(
                     this,
                     "Tổng tiền không hợp lệ! Vui lòng kiểm tra lại hóa đơn.",
@@ -882,8 +800,8 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         int xacNhan = JOptionPane.showConfirmDialog(
                 this,
                 "Mã hóa đơn: " + maHoaDon
-                        + "\nTổng tiền: " + soTien
-                        + "\nPhương thức: PT01"
+                        + "\nTổng tiền: " + txttongcong.getText() + " VNĐ"
+                        + "\nPhương thức: " + txtphuongthuc.getText()
                         + "\n\nBạn có chắc chắn muốn thanh toán?",
                 "Xác nhận thanh toán",
                 JOptionPane.YES_NO_OPTION,
@@ -897,30 +815,28 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
         DAO_KeToan dao = new DAO_KeToan();
 
         try {
-
             boolean ketQua = dao.thanhToanHoaDon(
                     maHoaDon,
                     soTien,
-                    "PT01",
                     "KT01"
             );
 
             if (ketQua) {
-
-                // Lưu hóa đơn vừa thanh toán gần nhất
                 luuHoaDonVuaThanhToan(maHoaDon);
 
-                JOptionPane.showMessageDialog(
+                int hoiIn = JOptionPane.showConfirmDialog(
                         this,
-                        "Thanh toán hóa đơn " + maHoaDon
-                                + " thành công!",
-                        "Thông báo",
-                        JOptionPane.INFORMATION_MESSAGE
+                        "Thanh toán hóa đơn " + maHoaDon + " thành công!\nBạn có muốn in hóa đơn không?",
+                        "In hóa đơn",
+                        JOptionPane.OK_CANCEL_OPTION,
+                        JOptionPane.QUESTION_MESSAGE
                 );
 
-                // Xóa các dòng chi tiết thuộc hóa đơn vừa thanh toán
-                for (int i = model.getRowCount() - 1; i >= 0; i--) {
+                if (hoiIn == JOptionPane.OK_OPTION) {
+                    inHoaDon();
+                }
 
+                for (int i = model.getRowCount() - 1; i >= 0; i--) {
                     String maHDTrongBang = String.valueOf(
                             model.getValueAt(i, 1)
                     );
@@ -930,7 +846,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
                     }
                 }
 
-                // Làm trống thông tin trên giao diện
                 txtmahd.setText("");
                 txtngaylap.setText("");
                 txtmaphieu.setText("");
@@ -950,7 +865,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
                 table.repaint();
 
             } else {
-
                 JOptionPane.showMessageDialog(
                         this,
                         "Thanh toán không thành công! Vui lòng kiểm tra lại hóa đơn.",
@@ -960,7 +874,6 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
             }
 
         } catch (SQLException ex) {
-
             JOptionPane.showMessageDialog(
                     this,
                     "Thanh toán thất bại: " + ex.getMessage(),
@@ -1000,28 +913,23 @@ public class ManHinhChiTietHDVaThanhToan extends JFrame
             }
         }
     }
+
     @Override
     public void actionPerformed(ActionEvent e) {
-
         Object o = e.getSource();
 
         if (o == quaylai) {
-
             ManHinhDanhSachPhieuSuaChuaDaHoanThanh ui =
                     new ManHinhDanhSachPhieuSuaChuaDaHoanThanh();
-
             ui.setVisible(true);
             dispose();
-
         } else if (o == thanhtoan) {
-
             xuLyThanhToan();
-
         } else if (o == inhoadon) {
-
             inHoaDon();
         }
     }
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             ManHinhChiTietHDVaThanhToan ui =

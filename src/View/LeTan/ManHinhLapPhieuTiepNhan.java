@@ -1,8 +1,8 @@
 package View.LeTan;
 
 import DAO.PhieuTiepNhan_DAO;
+import Entity.LeTan;
 import Entity.PhieuTiepNhan;
-import View.HeThong.TrangChuHeThong;
 
 import javax.swing.*;
 import javax.swing.border.CompoundBorder;
@@ -22,7 +22,7 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
     private JTextField txtMaPhieu;
     private JTextField txtNgayTiepNhan;
     private JTextField txtBienSo;
-    private JComboBox<String> cboTrangThai;
+    private JTextField txtTrangThai;
     private JTextArea txtTinhTrangXe;
     private JTextArea txtYeuCauKhach;
 
@@ -30,11 +30,25 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
     private JButton btnQuayLai;
     private JButton btnLamMoi;
 
+    private final String maNhanVien;
+
     public ManHinhLapPhieuTiepNhan() {
-        this("Nguyễn Văn A", "0901234567", "51F-123.45", "Toyota Vios");
+        this(null);
+    }
+
+    public ManHinhLapPhieuTiepNhan(String maNhanVien) {
+        this(maNhanVien, "", "", "", "");
     }
 
     public ManHinhLapPhieuTiepNhan(String tenKH, String sdt, String bienSo, String loaiXe) {
+        this(null, tenKH, sdt, bienSo, loaiXe);
+    }
+
+    public ManHinhLapPhieuTiepNhan(String maNhanVien, String tenKH, String sdt, String bienSo, String loaiXe) {
+        this.maNhanVien = (maNhanVien != null && !maNhanVien.trim().isEmpty()
+                && !maNhanVien.trim().equalsIgnoreCase("admin"))
+                ? maNhanVien.trim() : null;
+
         setTitle("LẬP PHIẾU TIẾP NHẬN XE");
         setSize(850, 600);
         setLocationRelativeTo(null);
@@ -43,8 +57,8 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
 
         buildUI();
 
-        if (bienSo != null) {
-            txtBienSo.setText(bienSo);
+        if (bienSo != null && !bienSo.trim().isEmpty()) {
+            txtBienSo.setText(bienSo.trim());
         }
     }
 
@@ -52,7 +66,6 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
         setLayout(new BorderLayout(10, 10));
         getContentPane().setBackground(new Color(245, 245, 245));
 
-        //pNorth
         lblTitle = new JLabel("LẬP PHIẾU TIẾP NHẬN XE");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 22));
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
@@ -60,7 +73,6 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
         lblTitle.setBorder(new EmptyBorder(15, 0, 10, 0));
         add(lblTitle, BorderLayout.NORTH);
 
-        //pCenter
         JPanel pCenter = new JPanel(new GridBagLayout());
         pCenter.setBackground(Color.WHITE);
         pCenter.setBorder(new CompoundBorder(BorderFactory.createTitledBorder(
@@ -76,11 +88,11 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        // Hang 1
+        // Hàng 1
         gbc.gridy = 0; gbc.gridx = 0;
         pCenter.add(new JLabel("Mã Phiếu:"), gbc);
         gbc.gridx = 1;
-        DAO.PhieuTiepNhan_DAO ptnDao = new DAO.PhieuTiepNhan_DAO();
+        PhieuTiepNhan_DAO ptnDao = new PhieuTiepNhan_DAO();
         txtMaPhieu = new JTextField(ptnDao.getMaPhieuTiepNhanTuDong(), 15);
         txtMaPhieu.setEditable(false);
         txtMaPhieu.setBackground(new Color(236, 240, 241));
@@ -94,7 +106,8 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
         txtNgayTiepNhan.setEditable(false);
         txtNgayTiepNhan.setBackground(new Color(236, 240, 241));
         pCenter.add(txtNgayTiepNhan, gbc);
-        // Hang 2
+
+        // Hàng 2
         gbc.gridy = 1; gbc.gridx = 0;
         pCenter.add(new JLabel("Biển Số Xe:"), gbc);
         gbc.gridx = 1;
@@ -104,9 +117,12 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
         gbc.gridx = 2;
         pCenter.add(new JLabel("Trạng Thái:"), gbc);
         gbc.gridx = 3;
-        cboTrangThai = new JComboBox<>(new String[]{"Đang xử lý"});
-        pCenter.add(cboTrangThai, gbc);
-        // Hang 3
+        txtTrangThai = new JTextField("Đang xử lý", 15);
+        txtTrangThai.setEditable(false);
+        txtTrangThai.setBackground(new Color(236, 240, 241));
+        pCenter.add(txtTrangThai, gbc);
+
+        // Hàng 3
         gbc.gridy = 2; gbc.gridx = 0;
         pCenter.add(new JLabel("Tình Trạng Xe:"), gbc);
         gbc.gridx = 1;
@@ -115,7 +131,8 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
         txtTinhTrangXe.setLineWrap(true);
         txtTinhTrangXe.setBorder(BorderFactory.createLineBorder(new Color(189, 195, 199)));
         pCenter.add(new JScrollPane(txtTinhTrangXe), gbc);
-        // Hang 4
+
+        // Hàng 4
         gbc.gridy = 3; gbc.gridx = 0;
         gbc.gridwidth = 1;
         pCenter.add(new JLabel("Yêu Cầu KH:"), gbc);
@@ -125,13 +142,12 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
         txtYeuCauKhach.setLineWrap(true);
         txtYeuCauKhach.setBorder(BorderFactory.createLineBorder(new Color(189, 195, 199)));
         pCenter.add(new JScrollPane(txtYeuCauKhach), gbc);
-        // Bao bọc pCenter để căn lề đẹp hơn
+
         JPanel pCenterWrapper = new JPanel(new BorderLayout());
         pCenterWrapper.setBorder(new EmptyBorder(0, 20, 0, 20));
         pCenterWrapper.add(pCenter, BorderLayout.NORTH);
         add(pCenterWrapper, BorderLayout.CENTER);
 
-        //PSouth
         JPanel pSouth = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 12));
         pSouth.setBackground(new Color(245, 245, 245));
 
@@ -181,10 +197,10 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
     }
 
     private void xuLyLuuPhieu() {
-        String bienSoStr = txtBienSo.getText().trim();
+        String bienSoStr = txtBienSo.getText().trim().toUpperCase();
         String tinhTrang = txtTinhTrangXe.getText().trim();
         String yeuCau = txtYeuCauKhach.getText().trim();
-        String trangThai = cboTrangThai.getSelectedItem().toString();
+        String trangThai = txtTrangThai.getText().trim();
         String maPhieu = txtMaPhieu.getText();
 
         if (bienSoStr.isEmpty()) {
@@ -196,36 +212,33 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
 
         java.sql.Date ngayTiepNhan = new java.sql.Date(System.currentTimeMillis());
 
-        // Khởi tạo đối tượng Xe theo cấu trúc OOP mới
         Entity.Xe xe = new Entity.Xe();
         xe.setBienSo(bienSoStr);
 
-        // Truyền đối tượng Xe thay vì chuỗi String vào PhieuTiepNhan
+        LeTan leTan = null;
+        if (maNhanVien != null) {
+            leTan = new LeTan();
+            leTan.setMaNhanVien(maNhanVien);
+        }
+
         PhieuTiepNhan ptn = new PhieuTiepNhan(
                 maPhieu,
                 ngayTiepNhan,
                 tinhTrang,
                 yeuCau,
                 trangThai,
-                xe
+                xe,
+                leTan
         );
 
         PhieuTiepNhan_DAO dao = new PhieuTiepNhan_DAO();
         try {
             boolean success = dao.themPhieuTiepNhan(ptn);
             if (success) {
-                int opt = JOptionPane.showConfirmDialog(this,
-                        "Lập phiếu tiếp nhận " + maPhieu + " thành công!\n"
-                                + "Bạn có muốn mở 'Màn hình Danh sách xe chờ báo giá' ngay không?",
-                        "Thông báo", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE);
-
-                if (opt == JOptionPane.YES_OPTION) {
-                    ManHinhDanhSachXeChoBaoGia UI = new ManHinhDanhSachXeChoBaoGia();
-                    UI.setVisible(true);
-                    this.dispose();
-                } else {
-                    this.dispose();
-                }
+                JOptionPane.showMessageDialog(this,
+                        "Lập phiếu tiếp nhận " + maPhieu + " thành công!",
+                        "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+                this.dispose();
             } else {
                 JOptionPane.showMessageDialog(this, "Không thể lưu phiếu tiếp nhận!", "Lỗi", JOptionPane.ERROR_MESSAGE);
             }
@@ -243,13 +256,13 @@ public class ManHinhLapPhieuTiepNhan extends JFrame implements ActionListener {
 
     private void xuLyLamMoi() {
         txtBienSo.setText("");
-        cboTrangThai.setSelectedIndex(0);
+        txtTrangThai.setText("Đang xử lý");
         txtTinhTrangXe.setText("");
         txtYeuCauKhach.setText("");
     }
 
     public static void main(String[] args) {
-            ManHinhLapPhieuTiepNhan form = new ManHinhLapPhieuTiepNhan();
-            form.setVisible(true);
+        ManHinhLapPhieuTiepNhan form = new ManHinhLapPhieuTiepNhan();
+        form.setVisible(true);
     }
 }
