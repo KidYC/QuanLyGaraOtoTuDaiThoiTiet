@@ -549,7 +549,11 @@ INSERT INTO DICH_VU (maDichVu, tenDichVu, donGiaHienTai, moTa, thoiGianBaoHanh) 
                                                                                     ('DV47', N'Lắp cảm biến áp suất lốp', 300000, N'Lắp bộ cảm biến van hiển thị màn hình', 12),
                                                                                     ('DV48', N'Lắp màn hình Android ô tô', 500000, N'Cắm giắc zin, cấu hình màn hình giải trí thông minh', 12),
                                                                                     ('DV49', N'Đọc và xóa lỗi hộp đen ECU', 150000, N'Quét mã lỗi hệ thống điện tử trên xe', 0),
-                                                                                    ('DV50', N'Vá lốp ô tô không săm', 50000, N'Vá nấm hoặc vá ép lốp bị thủng', 1);
+                                                                                    ('DV50', N'Vá lốp ô tô không săm', 50000, N'Vá nấm hoặc vá ép lốp bị thủng', 1),
+                                                                                    ('DV51', N'Thay lốp xe ô tô', 150000, N'Tháo lốp cũ, lắp lốp mới và bơm áp suất tiêu chuẩn', 3),
+                                                                                    ('DV52', N'Thay bánh xe dự phòng', 100000, N'Tháo bánh xe bị bể và lắp bánh dự phòng khẩn cấp', 1),
+                                                                                    ('DV53', N'Thay van lốp / van cảm biến TPMS', 80000, N'Thay thế van cao su hoặc van cảm biến áp suất lốp', 6),
+                                                                                    ('DV54', N'Thay mâm (la-zăng) xe ô tô', 250000, N'Tháo lắp và cân chỉnh mâm bánh xe mới', 6);
 
 -- Kho & Nhà Cung Cấp
 INSERT INTO KHO (maKho, tenKho, diaChi) VALUES
@@ -586,7 +590,13 @@ INSERT INTO PHU_TUNG (maPhuTung, tenPhuTung, donViTinh, donGiaNhap, donGiaBan, s
                                                                                                       ('PT22', N'Bạc đạn bánh xe trước', N'Cái', 450000, 650000, 12, 'KHO01'),
                                                                                                       ('PT23', N'Lọc nhớt động cơ', N'Cái', 60000, 100000, 60, 'KHO02'),
                                                                                                       ('PT24', N'Lọc nhiên liệu (Lọc xăng)', N'Cái', 200000, 320000, 18, 'KHO01'),
-                                                                                                      ('PT25', N'Dây curoa tổng (Alternator)', N'Sợi', 280000, 420000, 22, 'KHO02');
+                                                                                                      ('PT25', N'Dây curoa tổng (Alternator)', N'Sợi', 280000, 420000, 22, 'KHO02'),
+                                                                                                      ('PT26', N'Lốp xe Michelin 205/55R16', N'Cái', 1850000, 2300000, 16, 'KHO01'),
+                                                                                                      ('PT27', N'Lốp xe Bridgestone 225/65R17', N'Cái', 2100000, 2650000, 12, 'KHO01'),
+                                                                                                      ('PT28', N'Lốp xe Goodyear 185/60R15', N'Cái', 1350000, 1750000, 20, 'KHO02'),
+                                                                                                      ('PT29', N'Mâm (La-zăng) hợp kim nhôm 16 inch', N'Cái', 2500000, 3200000, 8, 'KHO01'),
+                                                                                                      ('PT30', N'Van lốp không săm cao su', N'Cái', 25000, 50000, 50, 'KHO02'),
+                                                                                                      ('PT31', N'Bộ ốc tắc-kê bánh xe', N'Bộ', 120000, 200000, 25, 'KHO02');
 
 -- Phiếu Tiếp Nhận
 INSERT INTO PHIEU_TIEP_NHAN
